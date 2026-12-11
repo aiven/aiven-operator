@@ -865,9 +865,10 @@ spec:
                             Defines a limit of how much total remote data
                             can be referenced as a ratio of the size of the disk reserved
                             for the file cache. This is designed to be a safeguard to
-                            prevent oversubscribing a cluster. Defaults to 0.
+                            prevent oversubscribing a cluster. Must be at least 1. When
+                            unset, the OpenSearch default applies.
                           maximum: 100
-                          minimum: 0
+                          minimum: 1
                           type: number
                         cluster.remote_store:
                           properties:
@@ -1017,7 +1018,7 @@ spec:
                           description: Enable remote-backed storage
                           type: boolean
                         enable_searchable_snapshots:
-                          description: Enable searchable snapshots
+                          description: (DEPRECATED) Enable searchable snapshots
                           type: boolean
                         enable_security_audit:
                           description: Enable/Disable security audit

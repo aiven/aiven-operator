@@ -931,6 +931,21 @@ spec:
                           minimum: 10
                           type: integer
                       type: object
+                    pg_cron:
+                      description: System-wide settings for the pg_cron extension
+                      properties:
+                        max_running_jobs:
+                          description:
+                            Maximum number of pg_cron jobs that can run concurrently.
+                            Only applied to services with the granite service architecture;
+                            legacy services accept the value but do not apply it. When
+                            omitted, PostgreSQL applies the pg_cron default for the
+                            active scheduler mode. Must not exceed max_worker_processes
+                            minus one. Changing this parameter causes a service restart.
+                          maximum: 287
+                          minimum: 1
+                          type: integer
+                      type: object
                     pg_qualstats:
                       description:
                         Deprecated. System-wide settings for the pg_qualstats
@@ -990,7 +1005,7 @@ spec:
                       type: boolean
                     pg_version:
                       description: |-
-                        Available versions: `14`, `15`, `16`, `17`, `18`. Newer versions may also be available.
+                        Available versions: `14`, `15`, `16`, `17`, `18`, `19`. Newer versions may also be available.
                         PostgreSQL major version. Deprecated values: `14`
                       type: string
                     pgaudit:
