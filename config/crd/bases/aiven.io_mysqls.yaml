@@ -623,6 +623,21 @@ spec:
                           maximum: 50
                           minimum: 0
                           type: integer
+                        innodb_change_buffering:
+                          description:
+                            "Which changes to secondary indexes InnoDB buffers
+                            and applies later: none, inserts, deletes, changes, purges
+                            or all. Buffering speeds up bulk loads and write-heavy workloads
+                            on tables whose secondary indexes are larger than the buffer
+                            pool. Default is all on MySQL 8.0 and none on MySQL 8.4."
+                          enum:
+                            - all
+                            - changes
+                            - deletes
+                            - inserts
+                            - none
+                            - purges
+                          type: string
                         innodb_flush_neighbors:
                           description:
                             "Specifies whether flushing a page from the InnoDB

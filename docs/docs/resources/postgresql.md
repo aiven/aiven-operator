@@ -271,12 +271,13 @@ PostgreSQL specific user configuration options.
 - [`migration`](#spec.userConfig.migration-property){: name='spec.userConfig.migration-property'} (object). Migrate data from existing server. See below for [nested schema](#spec.userConfig.migration).
 - [`node_count`](#spec.userConfig.node_count-property){: name='spec.userConfig.node_count-property'} (integer, Minimum: 1, Maximum: 100). Number of nodes for the service.
 - [`pg`](#spec.userConfig.pg-property){: name='spec.userConfig.pg-property'} (object). postgresql.conf configuration values. See below for [nested schema](#spec.userConfig.pg).
+- [`pg_cron`](#spec.userConfig.pg_cron-property){: name='spec.userConfig.pg_cron-property'} (object). System-wide settings for the pg_cron extension. See below for [nested schema](#spec.userConfig.pg_cron).
 - [`pg_qualstats`](#spec.userConfig.pg_qualstats-property){: name='spec.userConfig.pg_qualstats-property'} (object). Deprecated. System-wide settings for the pg_qualstats extension. See below for [nested schema](#spec.userConfig.pg_qualstats).
 - [`pg_read_replica`](#spec.userConfig.pg_read_replica-property){: name='spec.userConfig.pg_read_replica-property'} (boolean). Should the service which is being forked be a read replica (deprecated, use read_replica service integration instead).
 - [`pg_service_to_fork_from`](#spec.userConfig.pg_service_to_fork_from-property){: name='spec.userConfig.pg_service_to_fork_from-property'} (string, Immutable, Pattern: `^[a-z][-a-z0-9]{0,63}$|^$`, MaxLength: 64). Name of the PG Service from which to fork (deprecated, use service_to_fork_from). This has effect only when a new service is being created.
 - [`pg_stat_monitor_enable`](#spec.userConfig.pg_stat_monitor_enable-property){: name='spec.userConfig.pg_stat_monitor_enable-property'} (boolean). Enable the pg_stat_monitor extension. Changing this parameter causes a service restart. When this extension is enabled, pg_stat_statements results for utility commands are unreliable.
 - [`pg_stat_plans_enable`](#spec.userConfig.pg_stat_plans_enable-property){: name='spec.userConfig.pg_stat_plans_enable-property'} (boolean). Enable the pg_stat_plans extension. Changing this parameter causes a service restart. Tracks execution plans for SQL queries.
-- [`pg_version`](#spec.userConfig.pg_version-property){: name='spec.userConfig.pg_version-property'} (string). Available versions: `14`, `15`, `16`, `17`, `18`. Newer versions may also be available.
+- [`pg_version`](#spec.userConfig.pg_version-property){: name='spec.userConfig.pg_version-property'} (string). Available versions: `14`, `15`, `16`, `17`, `18`, `19`. Newer versions may also be available.
     PostgreSQL major version. Deprecated values: `14`.
 - [`pgaudit`](#spec.userConfig.pgaudit-property){: name='spec.userConfig.pgaudit-property'} (object). System-wide settings for the pgaudit extension. See below for [nested schema](#spec.userConfig.pgaudit).
 - [`pgbouncer`](#spec.userConfig.pgbouncer-property){: name='spec.userConfig.pgbouncer-property'} (object). PGBouncer connection pooling settings. See below for [nested schema](#spec.userConfig.pgbouncer).
@@ -398,6 +399,16 @@ postgresql.conf configuration values.
 - [`track_io_timing`](#spec.userConfig.pg.track_io_timing-property){: name='spec.userConfig.pg.track_io_timing-property'} (string, Enum: `off`, `on`). Enables timing of database I/O calls. The default is `off`. When on, it will repeatedly query the operating system for the current time, which may cause significant overhead on some platforms.
 - [`wal_sender_timeout`](#spec.userConfig.pg.wal_sender_timeout-property){: name='spec.userConfig.pg.wal_sender_timeout-property'} (integer). Terminate replication connections that are inactive for longer than this amount of time, in milliseconds. Setting this value to zero disables the timeout.
 - [`wal_writer_delay`](#spec.userConfig.pg.wal_writer_delay-property){: name='spec.userConfig.pg.wal_writer_delay-property'} (integer, Minimum: 10, Maximum: 200). WAL flush interval in milliseconds. The default is `200`. Setting this parameter to a lower value may negatively impact performance.
+
+### pg_cron {: #spec.userConfig.pg_cron }
+
+_Appears on [`spec.userConfig`](#spec.userConfig)._
+
+System-wide settings for the pg_cron extension.
+
+**Required**
+
+- [`max_running_jobs`](#spec.userConfig.pg_cron.max_running_jobs-property){: name='spec.userConfig.pg_cron.max_running_jobs-property'} (integer, Minimum: 1, Maximum: 287). Maximum number of pg_cron jobs that can run concurrently. Only applied to services with the granite service architecture; legacy services accept the value but do not apply it. When omitted, PostgreSQL applies the pg_cron default for the active scheduler mode. Must not exceed max_worker_processes minus one. Changing this parameter causes a service restart.
 
 ### pg_qualstats {: #spec.userConfig.pg_qualstats }
 

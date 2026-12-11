@@ -30,6 +30,13 @@ type AuthAzuread struct {
 	// Client secret from provider
 	ClientSecret string `groups:"create,update" json:"client_secret"`
 
+	// +kubebuilder:validation:MaxItems=50
+	// Map Azure AD groups to Grafana organizations and roles. Each entry is <group object ID>:<organization ID>:<role>. Use * as the group to match all users, or as the organization to match all organizations. The role defaults to Viewer. Users matching at least one entry are removed from organizations they are not mapped to.
+	OrgMapping []string `groups:"create,update" json:"org_mapping,omitempty"`
+
+	// Stop automatically syncing user organizations and roles at sign-in
+	SkipOrgRoleSync *bool `groups:"create,update" json:"skip_org_role_sync,omitempty"`
+
 	// +kubebuilder:validation:MaxLength=2048
 	// Token URL
 	TokenUrl string `groups:"create,update" json:"token_url"`
@@ -348,7 +355,7 @@ type GrafanaUserConfig struct {
 	// Serve the web frontend using a custom CNAME pointing to the Aiven DNS name. When you set a custom domain for a service deployed in a VPC, the service certificate is only created for the public-* hostname and the custom domain.
 	CustomDomain *string `groups:"create,update" json:"custom_domain,omitempty"`
 
-	// DEPRECATED: dashboard previews were removed from Grafana upstream, so this setting no longer enables browsing of dashboards in grid (pictures) mode. On Grafana 11 and 12 it only enables the bundled image renderer plugin, which is not shipped with Grafana 13 and onward.
+	// DEPRECATED: setting has no effect. Dashboard previews were removed from Grafana upstream, and Aiven for Grafana no longer ships the image renderer plugin that this setting used to enable.
 	DashboardPreviewsEnabled *bool `groups:"create,update" json:"dashboard_previews_enabled,omitempty"`
 
 	// DEPRECATED: setting has no effect with Grafana 11 and onward. Grafana renders dashboards with the Scenes Library by default.
@@ -389,7 +396,7 @@ type GrafanaUserConfig struct {
 	// Google Analytics ID
 	GoogleAnalyticsUaId *string `groups:"create,update" json:"google_analytics_ua_id,omitempty"`
 
-	// Available versions: `11`, `12`. Newer versions may also be available.
+	// Available versions: `11`, `12`, `13`. Newer versions may also be available.
 	// Grafana major version
 	GrafanaVersion *string `groups:"create,update" json:"grafana_version,omitempty"`
 
