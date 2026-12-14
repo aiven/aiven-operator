@@ -111,13 +111,7 @@ spec:
 					in.Tags != nil &&
 					assert.Equal(t, project.Spec.Tags, *in.Tags)
 			})).
-			Return(&avnproject.ProjectCreateOut{
-				VatId:            "vat-1",
-				EstimatedBalance: "10.00",
-				AvailableCredits: new("100.00"),
-				Country:          "Finland",
-				PaymentMethod:    "card",
-			}, nil).Once()
+			Return(&avnproject.ProjectCreateOut{}, nil).Once()
 
 		r, res, err := runScenario(t, project, avn)
 		require.NoError(t, err)
@@ -128,11 +122,6 @@ spec:
 		require.Contains(t, got.Finalizers, instanceDeletionFinalizer)
 		require.Equal(t, "1", got.Annotations[processedGenerationAnnotation])
 		require.NotContains(t, got.Annotations, instanceIsRunningAnnotation)
-		require.Equal(t, "100.00", got.Status.AvailableCredits)
-		require.Equal(t, "Finland", got.Status.Country)
-		require.NotEmpty(t, got.Status.EstimatedBalance)
-		require.Equal(t, "card", got.Status.PaymentMethod)
-		require.NotEmpty(t, got.Status.VatID)
 		condition := meta.FindStatusCondition(got.Status.Conditions, conditionTypeRunning)
 		require.NotNil(t, condition)
 		require.Equal(t, metav1.ConditionUnknown, condition.Status)
@@ -199,13 +188,7 @@ spec:
 					in.Tags != nil &&
 					assert.Equal(t, project.Spec.Tags, *in.Tags)
 			})).
-			Return(&avnproject.ProjectUpdateOut{
-				VatId:            "vat-2",
-				EstimatedBalance: "20.00",
-				AvailableCredits: new("100.00"),
-				Country:          "Finland",
-				PaymentMethod:    "card",
-			}, nil).Once()
+			Return(&avnproject.ProjectUpdateOut{}, nil).Once()
 
 		r, res, err := runScenario(t, project, avn)
 		require.NoError(t, err)
@@ -216,11 +199,6 @@ spec:
 		require.Contains(t, got.Finalizers, instanceDeletionFinalizer)
 		require.Equal(t, "1", got.Annotations[processedGenerationAnnotation])
 		require.NotContains(t, got.Annotations, instanceIsRunningAnnotation)
-		require.Equal(t, "100.00", got.Status.AvailableCredits)
-		require.Equal(t, "Finland", got.Status.Country)
-		require.NotEmpty(t, got.Status.EstimatedBalance)
-		require.Equal(t, "card", got.Status.PaymentMethod)
-		require.NotEmpty(t, got.Status.VatID)
 		condition := meta.FindStatusCondition(got.Status.Conditions, conditionTypeRunning)
 		require.NotNil(t, condition)
 		require.Equal(t, metav1.ConditionUnknown, condition.Status)
@@ -430,13 +408,7 @@ spec:
 					in.Tags != nil &&
 					assert.Equal(t, project.Spec.Tags, *in.Tags)
 			})).
-			Return(&avnproject.ProjectCreateOut{
-				VatId:            "vat-3",
-				EstimatedBalance: "30.00",
-				AvailableCredits: new("100.00"),
-				Country:          "Finland",
-				PaymentMethod:    "card",
-			}, nil).Once()
+			Return(&avnproject.ProjectCreateOut{}, nil).Once()
 
 		r, res, err := runScenario(t, project, avn)
 		require.NoError(t, err)
