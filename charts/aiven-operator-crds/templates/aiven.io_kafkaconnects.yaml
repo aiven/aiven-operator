@@ -416,6 +416,11 @@ spec:
                           minimum: 1
                           type: integer
                       type: object
+                    kafka_connect_version:
+                      description: |-
+                        Available versions: `3.9`, `4.2`, `4.3`. Newer versions may also be available.
+                        Kafka Connect major version
+                      type: string
                     plugin_versions:
                       description: The plugin selected by the user
                       items:

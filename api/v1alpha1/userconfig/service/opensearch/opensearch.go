@@ -688,9 +688,9 @@ type Opensearch struct {
 	// Opensearch Security Plugin Settings
 	AuthFailureListeners *AuthFailureListeners `groups:"create,update" json:"auth_failure_listeners,omitempty"`
 
-	// +kubebuilder:validation:Minimum=0
+	// +kubebuilder:validation:Minimum=1
 	// +kubebuilder:validation:Maximum=100
-	// Defines a limit of how much total remote data can be referenced as a ratio of the size of the disk reserved for the file cache. This is designed to be a safeguard to prevent oversubscribing a cluster. Defaults to 0.
+	// Defines a limit of how much total remote data can be referenced as a ratio of the size of the disk reserved for the file cache. This is designed to be a safeguard to prevent oversubscribing a cluster. Must be at least 1. When unset, the OpenSearch default applies.
 	ClusterFilecacheRemoteDataRatio *float64 `groups:"create,update" json:"cluster.filecache.remote_data_ratio,omitempty"`
 
 	ClusterRemoteStore *ClusterRemoteStore `groups:"create,update" json:"cluster.remote_store,omitempty"`
@@ -731,7 +731,7 @@ type Opensearch struct {
 	// Enable remote-backed storage
 	EnableRemoteBackedStorage *bool `groups:"create,update" json:"enable_remote_backed_storage,omitempty"`
 
-	// Enable searchable snapshots
+	// (DEPRECATED) Enable searchable snapshots
 	EnableSearchableSnapshots *bool `groups:"create,update" json:"enable_searchable_snapshots,omitempty"`
 
 	// Enable/Disable security audit

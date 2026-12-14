@@ -266,6 +266,10 @@ type KafkaConnectUserConfig struct {
 	// Kafka Connect configuration values
 	KafkaConnect *KafkaConnect `groups:"create,update" json:"kafka_connect,omitempty"`
 
+	// Available versions: `3.9`, `4.2`, `4.3`. Newer versions may also be available.
+	// Kafka Connect major version
+	KafkaConnectVersion *string `groups:"create,update" json:"kafka_connect_version,omitempty"`
+
 	// The plugin selected by the user
 	PluginVersions []*PluginVersions `groups:"create,update" json:"plugin_versions,omitempty"`
 

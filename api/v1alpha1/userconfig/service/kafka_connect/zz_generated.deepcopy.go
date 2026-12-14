@@ -252,6 +252,11 @@ func (in *KafkaConnectUserConfig) DeepCopyInto(out *KafkaConnectUserConfig) {
 		*out = new(KafkaConnect)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.KafkaConnectVersion != nil {
+		in, out := &in.KafkaConnectVersion, &out.KafkaConnectVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.PluginVersions != nil {
 		in, out := &in.PluginVersions, &out.PluginVersions
 		*out = make([]*PluginVersions, len(*in))

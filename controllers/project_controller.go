@@ -85,7 +85,7 @@ func (r *ProjectController) Create(ctx context.Context, cr *v1alpha1.Project) (C
 	billingEmails := projectBillingEmails(cr.Spec.BillingEmails)
 	technicalEmails := projectTechnicalEmails(cr.Spec.TechnicalEmails)
 
-	p, err := r.avnGen.ProjectCreate(ctx, &proj.ProjectCreateIn{ //nolint: staticcheck
+	_, err = r.avnGen.ProjectCreate(ctx, &proj.ProjectCreateIn{ //nolint: staticcheck
 		CardId:           cardID,
 		Project:          cr.Name,
 		BillingCurrency:  cr.Spec.BillingCurrency,
@@ -108,8 +108,6 @@ func (r *ProjectController) Create(ctx context.Context, cr *v1alpha1.Project) (C
 		return CreateResult{}, fmt.Errorf("creating project: %w", err)
 	}
 
-	setProjectStatus(cr, (*proj.ProjectGetOut)(p))
-
 	const reason = "CreatedOrUpdated"
 	meta.SetStatusCondition(&cr.Status.Conditions, getInitializedCondition(reason, "Successfully created or updated the instance in Aiven"))
 	meta.SetStatusCondition(&cr.Status.Conditions, getRunningCondition(metav1.ConditionUnknown, reason, "Successfully created or updated the instance in Aiven, status remains unknown"))
@@ -128,7 +126,7 @@ func (r *ProjectController) Update(ctx context.Context, cr *v1alpha1.Project) (U
 	billingEmails := projectBillingEmails(cr.Spec.BillingEmails)
 	technicalEmails := projectTechnicalEmails(cr.Spec.TechnicalEmails)
 
-	p, err := r.avnGen.ProjectUpdate(ctx, cr.Name, &proj.ProjectUpdateIn{ // nolint:staticcheck
+	_, err = r.avnGen.ProjectUpdate(ctx, cr.Name, &proj.ProjectUpdateIn{ // nolint:staticcheck
 		CardId:           cardID,
 		BillingEmails:    &billingEmails,
 		BillingAddress:   NilIfZero(cr.Spec.BillingAddress),
@@ -147,8 +145,6 @@ func (r *ProjectController) Update(ctx context.Context, cr *v1alpha1.Project) (U
 
 		return UpdateResult{}, fmt.Errorf("updating project: %w", err)
 	}
-
-	setProjectStatus(cr, (*proj.ProjectGetOut)(p))
 
 	const reason = "CreatedOrUpdated"
 	meta.SetStatusCondition(&cr.Status.Conditions, getInitializedCondition(reason, "Successfully created or updated the instance in Aiven"))
