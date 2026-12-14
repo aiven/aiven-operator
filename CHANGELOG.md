@@ -15,7 +15,7 @@
 - Add `MySQL` field `userConfig.mysql.innodb_change_buffering`, type `string`: Which changes to secondary
   indexes InnoDB buffers and applies later: none, inserts, deletes, changes, purges or all
 - Change `OpenSearch` field `userConfig.opensearch.cluster.filecache.remote_data_ratio`: minimum ~~`0`~~
-  → `1`
+  → `1`. If a resource sets it to `0`, change it to `1` or remove it, or edits to that resource can be rejected
 - Add `PostgreSQL` field `userConfig.pg_cron`, type `object`: System-wide settings for the pg_cron extension
 - Add `ServiceIntegrationEndpoint` field `rsyslog.octet_counted_framing`, type `boolean`: Frame each
   log message with its length prefix (RFC 6587 section 3.4.1) so multi-line records arrive whole at
