@@ -334,6 +334,14 @@ type Pg struct {
 	WalWriterDelay *int `groups:"create,update" json:"wal_writer_delay,omitempty"`
 }
 
+// System-wide settings for the pg_cron extension
+type PgCron struct {
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=287
+	// Maximum number of pg_cron jobs that can run concurrently. Only applied to services with the granite service architecture; legacy services accept the value but do not apply it. When omitted, PostgreSQL applies the pg_cron default for the active scheduler mode. Must not exceed max_worker_processes minus one. Changing this parameter causes a service restart.
+	MaxRunningJobs *int `groups:"create,update" json:"max_running_jobs,omitempty"`
+}
+
 // Deprecated. System-wide settings for the pg_qualstats extension
 type PgQualstats struct {
 	// +kubebuilder:deprecatedversion:warning="enabled is deprecated"
@@ -592,6 +600,9 @@ type PgUserConfig struct {
 	// postgresql.conf configuration values
 	Pg *Pg `groups:"create,update" json:"pg,omitempty"`
 
+	// System-wide settings for the pg_cron extension
+	PgCron *PgCron `groups:"create,update" json:"pg_cron,omitempty"`
+
 	// +kubebuilder:deprecatedversion:warning="pg_qualstats is deprecated"
 	// Deprecated. System-wide settings for the pg_qualstats extension
 	PgQualstats *PgQualstats `groups:"create,update" json:"pg_qualstats,omitempty"`
@@ -611,7 +622,7 @@ type PgUserConfig struct {
 	// Enable the pg_stat_plans extension. Changing this parameter causes a service restart. Tracks execution plans for SQL queries
 	PgStatPlansEnable *bool `groups:"create,update" json:"pg_stat_plans_enable,omitempty"`
 
-	// Available versions: `14`, `15`, `16`, `17`, `18`. Newer versions may also be available.
+	// Available versions: `14`, `15`, `16`, `17`, `18`, `19`. Newer versions may also be available.
 	// PostgreSQL major version. Deprecated values: `14`
 	PgVersion *string `groups:"create,update" json:"pg_version,omitempty"`
 

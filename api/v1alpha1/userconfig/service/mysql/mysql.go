@@ -114,6 +114,10 @@ type Mysql struct {
 	// Maximum size for the InnoDB change buffer, as a percentage of the total size of the buffer pool. Default is 25
 	InnodbChangeBufferMaxSize *int `groups:"create,update" json:"innodb_change_buffer_max_size,omitempty"`
 
+	// +kubebuilder:validation:Enum="all";"changes";"deletes";"inserts";"none";"purges"
+	// Which changes to secondary indexes InnoDB buffers and applies later: none, inserts, deletes, changes, purges or all. Buffering speeds up bulk loads and write-heavy workloads on tables whose secondary indexes are larger than the buffer pool. Default is all on MySQL 8.0 and none on MySQL 8.4.
+	InnodbChangeBuffering *string `groups:"create,update" json:"innodb_change_buffering,omitempty"`
+
 	// +kubebuilder:validation:Minimum=0
 	// +kubebuilder:validation:Maximum=2
 	// Specifies whether flushing a page from the InnoDB buffer pool also flushes other dirty pages in the same extent (default is 1): 0 - dirty pages in the same extent are not flushed, 1 - flush contiguous dirty pages in the same extent, 2 - flush dirty pages in the same extent

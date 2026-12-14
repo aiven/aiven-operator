@@ -149,6 +149,11 @@ func (in *Mysql) DeepCopyInto(out *Mysql) {
 		*out = new(int)
 		**out = **in
 	}
+	if in.InnodbChangeBuffering != nil {
+		in, out := &in.InnodbChangeBuffering, &out.InnodbChangeBuffering
+		*out = new(string)
+		**out = **in
+	}
 	if in.InnodbFlushNeighbors != nil {
 		in, out := &in.InnodbFlushNeighbors, &out.InnodbFlushNeighbors
 		*out = new(int)
