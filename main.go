@@ -53,7 +53,6 @@ func main() {
 	var metricsAddr string
 	var enableLeaderElection bool
 	var probeAddr string
-	var development bool
 	var webhookPort int
 	var pollInterval time.Duration
 	var controllersSpec string
@@ -69,12 +68,7 @@ func main() {
 	flag.BoolVar(&enableLeaderElection, "leader-elect", false,
 		"Enable leader election for controller manager. "+
 			"Enabling this will ensure there is only one active controller manager.")
-	flag.BoolVar(&development, "development", true, "Configures the logger to use a development config (stacktraces on warnings, no sampling)")
-
-	opts := zap.Options{
-		Development: development,
-	}
-	opts.BindFlags(flag.CommandLine)
+	opts := bindLoggerFlags(flag.CommandLine)
 	flag.Parse()
 
 	// set log level from environment variable if provided and no flag was set
@@ -86,7 +80,7 @@ func main() {
 		opts.Level = level
 	}
 
-	ctrl.SetLogger(zap.New(zap.UseFlagOptions(&opts)))
+	ctrl.SetLogger(zap.New(zap.UseFlagOptions(opts)))
 
 	// Validated before the manager is built, so a bad value costs nothing.
 	if err := controllers.ValidatePollInterval(pollInterval); err != nil {
@@ -196,6 +190,15 @@ func main() {
 		setupLog.Error(err, "problem running manager")
 		os.Exit(1)
 	}
+}
+
+// bindLoggerFlags registers the logger flags on fs and returns the options they fill.
+func bindLoggerFlags(fs *flag.FlagSet) *zap.Options {
+	opts := &zap.Options{}
+	// --development and --zap-devel write the same field, so the last one on the command line wins.
+	fs.BoolVar(&opts.Development, "development", true, "Configures the logger to use a development config (stacktraces on warnings, no sampling)")
+	opts.BindFlags(fs)
+	return opts
 }
 
 // parseLogLevel converts a string log level to zapcore.Level
