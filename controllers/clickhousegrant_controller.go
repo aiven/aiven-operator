@@ -9,6 +9,7 @@ import (
 
 	avngen "github.com/aiven/go-client-codegen"
 	"github.com/hashicorp/go-multierror"
+	"k8s.io/apimachinery/pkg/api/equality"
 	"k8s.io/apimachinery/pkg/api/meta"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -64,8 +65,16 @@ func (r *ClickhouseGrantController) Update(ctx context.Context, g *v1alpha1.Clic
 }
 
 func (r *ClickhouseGrantController) Delete(ctx context.Context, g *v1alpha1.ClickhouseGrant) error {
-	// Revokes the latest grants from the spec.
-	return revokeGrants(ctx, r.avnGen, g, &g.Spec.Grants)
+	// Revokes the last applied grants, then the spec when it differs:
+	// a failed update or a dropped status write may have granted it without recording it.
+	var result error
+	if g.Status.State != nil {
+		result = revokeGrants(ctx, r.avnGen, g, g.Status.State)
+		if equality.Semantic.DeepEqual(*g.Status.State, g.Spec.Grants) {
+			return result
+		}
+	}
+	return multierror.Append(result, revokeGrants(ctx, r.avnGen, g, &g.Spec.Grants)).ErrorOrNil()
 }
 
 // applyGrants revokes the previously applied grants (if any), then grants declared privileges in the spec.
@@ -136,7 +145,7 @@ func executeStatements(
 }
 
 func revokeGrants(ctx context.Context, avnGen avngen.Client, g *v1alpha1.ClickhouseGrant, grant *v1alpha1.Grants) error {
-	statements := grant.BuildStatements(chUtils.REVOKE)
+	statements := revokeStatements(grant)
 	if len(statements) == 0 {
 		return nil
 	}
@@ -151,6 +160,30 @@ func revokeGrants(ctx context.Context, avnGen avngen.Client, g *v1alpha1.Clickho
 	}
 
 	return nil
+}
+
+// revokeStatements builds one REVOKE per grantee, and per role for role grants,
+// so a grantee or role that no longer exists fails only the statement that names it.
+func revokeStatements(in *v1alpha1.Grants) []string {
+	var split v1alpha1.Grants
+	for _, p := range in.PrivilegeGrants {
+		for _, grantee := range p.Grantees {
+			c := *p.DeepCopy()
+			c.Grantees = []v1alpha1.Grantee{grantee}
+			split.PrivilegeGrants = append(split.PrivilegeGrants, c)
+		}
+	}
+	for _, rg := range in.RoleGrants {
+		for _, grantee := range rg.Grantees {
+			for _, role := range rg.Roles {
+				c := *rg.DeepCopy()
+				c.Grantees = []v1alpha1.Grantee{grantee}
+				c.Roles = []string{role}
+				split.RoleGrants = append(split.RoleGrants, c)
+			}
+		}
+	}
+	return split.BuildStatements(chUtils.REVOKE)
 }
 
 func grantSpecGrants(ctx context.Context, avnGen avngen.Client, g *v1alpha1.ClickhouseGrant) error {

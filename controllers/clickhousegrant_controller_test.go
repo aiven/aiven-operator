@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"context"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -282,6 +283,100 @@ func TestClickhouseGrantController_Delete(t *testing.T) {
 		}
 	})
 
+	t.Run("Revokes applied state, then the spec it differs from", func(t *testing.T) {
+		grant := newObjectFromYAML[v1alpha1.ClickhouseGrant](t, yamlClickhouseGrant)
+		grant.Status.State = &v1alpha1.Grants{
+			PrivilegeGrants: []v1alpha1.PrivilegeGrant{
+				{Grantees: []v1alpha1.Grantee{{User: "test-user"}}, Privileges: []string{"INSERT"}, Database: "old-db"},
+			},
+		}
+
+		router := &chQueryRouter{}
+		avn := avngen.NewMockClient(t)
+		avn.EXPECT().
+			ServiceClickHouseQuery(mock.Anything, grant.Spec.Project, grant.Spec.ServiceName, mock.Anything).
+			RunAndReturn(router.handle)
+
+		ctrl := &ClickhouseGrantController{avnGen: avn}
+		require.NoError(t, ctrl.Delete(t.Context(), grant))
+		require.Equal(t, []string{
+			"REVOKE INSERT ON `old-db`.* FROM `test-user` ",
+			"REVOKE SELECT ON `test-db`.* FROM `test-user` ",
+			"REVOKE `test-role` FROM `test-user` ",
+		}, router.executed)
+	})
+
+	t.Run("Revokes once when the spec matches applied state", func(t *testing.T) {
+		grant := newObjectFromYAML[v1alpha1.ClickhouseGrant](t, yamlClickhouseGrant)
+		grant.Status.State = grant.Spec.Grants.DeepCopy()
+
+		router := &chQueryRouter{}
+		avn := avngen.NewMockClient(t)
+		avn.EXPECT().
+			ServiceClickHouseQuery(mock.Anything, grant.Spec.Project, grant.Spec.ServiceName, mock.Anything).
+			RunAndReturn(router.handle)
+
+		ctrl := &ClickhouseGrantController{avnGen: avn}
+		require.NoError(t, ctrl.Delete(t.Context(), grant))
+		require.Equal(t, []string{
+			"REVOKE SELECT ON `test-db`.* FROM `test-user` ",
+			"REVOKE `test-role` FROM `test-user` ",
+		}, router.executed)
+	})
+
+	t.Run("Revokes the spec even when revoking applied state fails", func(t *testing.T) {
+		grant := newObjectFromYAML[v1alpha1.ClickhouseGrant](t, yamlClickhouseGrant)
+		grant.Status.State = &v1alpha1.Grants{
+			PrivilegeGrants: []v1alpha1.PrivilegeGrant{
+				{Grantees: []v1alpha1.Grantee{{User: "test-user"}}, Privileges: []string{"INSERT"}, Database: "old-db"},
+			},
+		}
+
+		router := &chQueryRouter{errFor: map[string]error{"`old-db`": newAivenError(http.StatusInternalServerError, "boom")}}
+		avn := avngen.NewMockClient(t)
+		avn.EXPECT().
+			ServiceClickHouseQuery(mock.Anything, grant.Spec.Project, grant.Spec.ServiceName, mock.Anything).
+			RunAndReturn(router.handle)
+
+		ctrl := &ClickhouseGrantController{avnGen: avn}
+		require.ErrorContains(t, ctrl.Delete(t.Context(), grant), "boom")
+		require.Equal(t, []string{
+			"REVOKE INSERT ON `old-db`.* FROM `test-user` ",
+			"REVOKE SELECT ON `test-db`.* FROM `test-user` ",
+			"REVOKE `test-role` FROM `test-user` ",
+		}, router.executed)
+	})
+
+	t.Run("Revokes each grantee separately so a missing one does not skip the others", func(t *testing.T) {
+		grant := newObjectFromYAML[v1alpha1.ClickhouseGrant](t, yamlClickhouseGrant)
+		grant.Spec.Grants = v1alpha1.Grants{
+			PrivilegeGrants: []v1alpha1.PrivilegeGrant{
+				{Grantees: []v1alpha1.Grantee{{User: "gone-user"}, {User: "test-user"}}, Privileges: []string{"SELECT"}, Database: "test-db"},
+			},
+			RoleGrants: []v1alpha1.RoleGrant{
+				{Grantees: []v1alpha1.Grantee{{User: "test-user"}}, Roles: []string{"gone-role", "test-role"}},
+			},
+		}
+
+		router := &chQueryRouter{errFor: map[string]error{
+			"`gone-user`": newAivenError(http.StatusBadRequest, "There is no role `gone-user`"),
+			"`gone-role`": newAivenError(http.StatusBadRequest, "There is no role `gone-role`"),
+		}}
+		avn := avngen.NewMockClient(t)
+		avn.EXPECT().
+			ServiceClickHouseQuery(mock.Anything, grant.Spec.Project, grant.Spec.ServiceName, mock.Anything).
+			RunAndReturn(router.handle)
+
+		ctrl := &ClickhouseGrantController{avnGen: avn}
+		require.NoError(t, ctrl.Delete(t.Context(), grant))
+		require.Equal(t, []string{
+			"REVOKE SELECT ON `test-db`.* FROM `gone-user` ",
+			"REVOKE SELECT ON `test-db`.* FROM `test-user` ",
+			"REVOKE `gone-role` FROM `test-user` ",
+			"REVOKE `test-role` FROM `test-user` ",
+		}, router.executed)
+	})
+
 	t.Run("Tolerates 400 and 404 errors during revoke", func(t *testing.T) {
 		grant := newObjectFromYAML[v1alpha1.ClickhouseGrant](t, yamlClickhouseGrant)
 
@@ -319,6 +414,10 @@ type chQueryRouter struct {
 	roles     []string
 	databases []string
 
+	// errFor fails any GRANT/REVOKE containing the key.
+	errFor map[string]error
+
+	// executed lists every GRANT/REVOKE sent, including failed ones.
 	executed []string
 }
 
@@ -327,6 +426,11 @@ func (r *chQueryRouter) handle(_ context.Context, _, _ string, in *clickhouse.Se
 	switch {
 	case strings.HasPrefix(q, "GRANT "), strings.HasPrefix(q, "REVOKE "):
 		r.executed = append(r.executed, q)
+		for k, err := range r.errFor {
+			if strings.Contains(q, k) {
+				return nil, err
+			}
+		}
 		return &clickhouse.ServiceClickHouseQueryOut{}, nil
 	case strings.Contains(q, "system.users"):
 		return &clickhouse.ServiceClickHouseQueryOut{Data: toRows(r.users)}, nil
