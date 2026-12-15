@@ -17,6 +17,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
+	ctrlruntime "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
@@ -120,6 +121,7 @@ func TestServiceController_Observe(t *testing.T) {
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, [][2]string{service.ServiceGetIncludeSecrets(true)}).
 			Return(&service.ServiceGetOut{
+				ServiceType:      string(serviceTypeGrafana),
 				State:            service.ServiceStateTypeRunning,
 				ServiceUriParams: map[string]string{"host": "grafana.example.com", "port": "3000", "user": "avnadmin", "password": "secret"},
 				ServiceUri:       "https://grafana.example.com:3000",
@@ -152,6 +154,7 @@ func TestServiceController_Observe(t *testing.T) {
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, [][2]string{service.ServiceGetIncludeSecrets(true)}).
 			Return(&service.ServiceGetOut{
+				ServiceType:      string(serviceTypeGrafana),
 				State:            service.ServiceStateTypeRunning,
 				ServiceUriParams: map[string]string{"host": "grafana.example.com", "port": "3000", "user": "avnadmin", "password": "secret"},
 				ServiceUri:       "https://grafana.example.com:3000",
@@ -185,7 +188,7 @@ func TestServiceController_Observe(t *testing.T) {
 				avn := avngen.NewMockClient(t)
 				avn.EXPECT().
 					ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
-					Return(&service.ServiceGetOut{State: state}, nil).Once()
+					Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: state}, nil).Once()
 
 				c := newTestController(avn, grafanaKind, newFakeClient().Build())
 				obs, err := c.Observe(ctx, gf)
@@ -201,6 +204,7 @@ func TestServiceController_Observe(t *testing.T) {
 		t.Parallel()
 
 		running := &service.ServiceGetOut{
+			ServiceType:      string(serviceTypeGrafana),
 			State:            service.ServiceStateTypeRunning,
 			ServiceUriParams: map[string]string{"host": "grafana.example.com", "port": "3000", "user": "avnadmin", "password": "secret"},
 			ServiceUri:       "https://grafana.example.com:3000",
@@ -258,7 +262,7 @@ func TestServiceController_Observe(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, [][2]string{service.ServiceGetIncludeSecrets(true)}).
-			Return(inSync(gf, &service.ServiceGetOut{State: service.ServiceStateTypePoweroff}), nil).Once()
+			Return(inSync(gf, &service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypePoweroff}), nil).Once()
 
 		c := newTestController(avn, grafanaKind, nil)
 		obs, err := c.Observe(ctx, gf)
@@ -277,7 +281,8 @@ func TestServiceController_Observe(t *testing.T) {
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, [][2]string{service.ServiceGetIncludeSecrets(true)}).
 			Return(inSync(gf, &service.ServiceGetOut{
-				State: service.ServiceStateTypeRunning,
+				ServiceType: string(serviceTypeGrafana),
+				State:       service.ServiceStateTypeRunning,
 				ServiceUriParams: map[string]string{
 					"host":     "grafana.example.com",
 					"port":     "3000",
@@ -311,7 +316,7 @@ func TestServiceController_Observe(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
-			Return(&service.ServiceGetOut{State: service.ServiceStateTypeRebuilding}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRebuilding}, nil).Once()
 
 		c := newTestController(avn, grafanaKind, nil)
 		obs, err := c.Observe(t.Context(), gf)
@@ -349,7 +354,7 @@ func TestServiceController_Observe(t *testing.T) {
 				avn := avngen.NewMockClient(t)
 				avn.EXPECT().
 					ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
-					Return(&service.ServiceGetOut{State: service.ServiceStateTypeRebuilding}, nil).Once()
+					Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRebuilding}, nil).Once()
 
 				c := newTestController(avn, grafanaKind, newFakeClient(tc.secrets...).Build())
 				obs, err := c.Observe(t.Context(), gf)
@@ -375,7 +380,7 @@ func TestServiceController_Observe(t *testing.T) {
 		// Steady state: no backup check, no secrets fetch.
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
-			Return(inSync(gf, &service.ServiceGetOut{State: service.ServiceStateTypePoweroff}), nil).Once()
+			Return(inSync(gf, &service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypePoweroff}), nil).Once()
 
 		c := newTestController(avn, grafanaKind, nil)
 		obs, err := c.Observe(t.Context(), gf)
@@ -398,6 +403,7 @@ func TestServiceController_Observe(t *testing.T) {
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, [][2]string{service.ServiceGetIncludeSecrets(true)}).
 				Return(&service.ServiceGetOut{
+					ServiceType:      string(serviceTypeGrafana),
 					State:            service.ServiceStateTypeRunning,
 					Plan:             "startup-4",
 					CloudName:        "aws-eu-west-1",
@@ -428,7 +434,7 @@ func TestServiceController_Observe(t *testing.T) {
 			avn := avngen.NewMockClient(t)
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
-				Return(&service.ServiceGetOut{State: service.ServiceStateTypeRebalancing, Plan: "startup-4"}, nil).Once()
+				Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRebalancing, Plan: "startup-4"}, nil).Once()
 
 			c, rec := newRecordingTestController(avn, grafanaKind, nil)
 			obs, err := c.Observe(t.Context(), gf)
@@ -445,6 +451,7 @@ func TestServiceController_Observe(t *testing.T) {
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 				Return(inSync(gf, &service.ServiceGetOut{
+					ServiceType:    string(serviceTypeGrafana),
 					State:          service.ServiceStateTypeRunning,
 					Tags:           map[string]string{"console": "yes"},
 					ConnectionInfo: &service.ConnectionInfoOut{Grafana: []string{"grafana.example.com"}},
@@ -470,6 +477,7 @@ func TestServiceController_Observe(t *testing.T) {
 			avn.EXPECT().
 				ServiceGet(mock.Anything, ch.Spec.Project, ch.Name, mock.Anything).
 				Return(&service.ServiceGetOut{
+					ServiceType:      string(serviceTypeClickhouse),
 					State:            service.ServiceStateTypeRunning,
 					Plan:             "startup-16",
 					CloudName:        ch.Spec.CloudName,
@@ -493,7 +501,7 @@ func TestServiceController_Observe(t *testing.T) {
 			// Spec powered: no backup check.
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
-				Return(inSync(gf, &service.ServiceGetOut{State: service.ServiceStateTypePoweroff}), nil).Once()
+				Return(inSync(gf, &service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypePoweroff}), nil).Once()
 
 			c, rec := newRecordingTestController(avn, grafanaKind, nil)
 			obs, err := c.Observe(t.Context(), gf)
@@ -512,7 +520,7 @@ func TestServiceController_Observe(t *testing.T) {
 			// Spec powered off: no secrets fetched, no ServiceBackupsGet. The precondition gates Update.
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
-				Return(inSync(gf, &service.ServiceGetOut{State: service.ServiceStateTypeRunning}), nil).Once()
+				Return(inSync(gf, &service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRunning}), nil).Once()
 
 			c, rec := newRecordingTestController(avn, grafanaKind, nil)
 			obs, err := c.Observe(t.Context(), gf)
@@ -536,6 +544,7 @@ func TestServiceController_Observe(t *testing.T) {
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 				Return(inSync(gf, &service.ServiceGetOut{
+					ServiceType:    string(serviceTypeGrafana),
 					State:          service.ServiceStateTypeRunning,
 					ProjectVpcId:   "vpc-1",
 					ConnectionInfo: &service.ConnectionInfoOut{Grafana: []string{"grafana.example.com"}},
@@ -559,7 +568,7 @@ func TestServiceController_Observe(t *testing.T) {
 			avn := avngen.NewMockClient(t)
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
-				Return(inSync(gf, &service.ServiceGetOut{State: service.ServiceStateTypeRunning}), nil).Once()
+				Return(inSync(gf, &service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRunning}), nil).Once()
 
 			c := newTestController(avn, grafanaKind, k8s)
 			_, err := c.Observe(t.Context(), gf)
@@ -575,6 +584,7 @@ func TestServiceController_Observe(t *testing.T) {
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, [][2]string{service.ServiceGetIncludeSecrets(true)}).
 				Return(&service.ServiceGetOut{
+					ServiceType:    string(serviceTypeGrafana),
 					State:          service.ServiceStateTypeRunning,
 					Plan:           "startup-4",
 					CloudName:      "aws-eu-west-1",
@@ -608,6 +618,7 @@ func TestServiceController_Observe(t *testing.T) {
 					avn.EXPECT().
 						ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 						Return(inSync(gf, &service.ServiceGetOut{
+							ServiceType:    string(serviceTypeGrafana),
 							State:          service.ServiceStateTypeRunning,
 							ConnectionInfo: &service.ConnectionInfoOut{Grafana: []string{"grafana.example.com"}},
 						}), nil).Once()
@@ -630,6 +641,7 @@ func TestServiceController_Observe(t *testing.T) {
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 				Return(&service.ServiceGetOut{
+					ServiceType:    string(serviceTypeGrafana),
 					State:          service.ServiceStateTypeRunning,
 					Plan:           "startup-4",
 					CloudName:      "google-europe-west1",
@@ -683,6 +695,33 @@ func TestServiceController_Observe(t *testing.T) {
 		}
 	})
 
+	t.Run("service of another type -> errServiceTypeMismatch, no secret details, readiness revoked", func(t *testing.T) {
+		t.Parallel()
+
+		pg := newObjectFromYAML[v1alpha1.PostgreSQL](t, yamlPostgres)
+		pg.Spec.Powered = new(true)
+		markGeneration(pg, 1)
+		markInstanceRunning(pg)
+
+		avn := avngen.NewMockClient(t)
+		avn.EXPECT().
+			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name, mock.Anything).
+			Return(inSync(pg, &service.ServiceGetOut{
+				ServiceType:      string(serviceTypeKafka),
+				State:            service.ServiceStateTypeRunning,
+				ServiceUriParams: map[string]string{"host": "kafka.example.com", "port": "12345"},
+			}), nil).Once()
+
+		c := newTestController(avn, postgreSQLKind, nil)
+		obs, err := c.Observe(t.Context(), pg)
+		require.ErrorIs(t, err, errServiceTypeMismatch)
+		require.ErrorContains(t, err, `"kafka", not "pg"`)
+		require.Nil(t, obs.SecretDetails)
+		require.Empty(t, pg.Status.State)
+		require.NotContains(t, pg.Annotations, instanceIsRunningAnnotation)
+		require.True(t, meta.IsStatusConditionFalse(pg.Status.Conditions, conditionTypeRunning))
+	})
+
 	t.Run("ProjectKmsGetCA error -> errConnInfoSecret, conditions untouched", func(t *testing.T) {
 		t.Parallel()
 
@@ -696,6 +735,7 @@ func TestServiceController_Observe(t *testing.T) {
 		avn.EXPECT().
 			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name, mock.Anything).
 			Return(inSync(pg, &service.ServiceGetOut{
+				ServiceType:      string(serviceTypePostgreSQL),
 				State:            service.ServiceStateTypeRunning,
 				ServiceUriParams: map[string]string{"host": "pg.example.com", "port": "5432"},
 			}), nil).Once()
@@ -732,7 +772,7 @@ func TestServiceController_Observe(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, kc.Spec.Project, kc.Name, mock.Anything).
-			Return(inSync(kc, &service.ServiceGetOut{State: service.ServiceStateTypeRunning}), nil).Once()
+			Return(inSync(kc, &service.ServiceGetOut{ServiceType: string(serviceTypeKafkaConnect), State: service.ServiceStateTypeRunning}), nil).Once()
 
 		c, rec := newRecordingTestController(avn, kafkaConnectKind, nil)
 		obs, err := c.Observe(t.Context(), kc)
@@ -755,6 +795,7 @@ func TestServiceController_Observe(t *testing.T) {
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
 			Return(inSync(gf, &service.ServiceGetOut{
+				ServiceType:      string(serviceTypeGrafana),
 				State:            service.ServiceStateTypeRunning,
 				ServiceUriParams: map[string]string{"host": "grafana.example.com", "port": "3000"},
 				ConnectionInfo:   &service.ConnectionInfoOut{Grafana: []string{"grafana.example.com"}},
@@ -802,6 +843,7 @@ spec:
 		avn.EXPECT().
 			ServiceGet(mock.Anything, kf.Spec.Project, kf.Name).
 			Return(inSync(kf, &service.ServiceGetOut{
+				ServiceType:      string(serviceTypeKafka),
 				State:            service.ServiceStateTypeRunning,
 				ServiceUriParams: map[string]string{"host": "kafka.example.com", "port": "9092"},
 				ConnectionInfo:   &service.ConnectionInfoOut{},
@@ -864,7 +906,7 @@ spec:
 			// checkServiceIsOperational fetches the source (without secrets); still rebuilding.
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, "source-svc").
-				Return(&service.ServiceGetOut{State: service.ServiceStateTypeRebuilding}, nil).Once()
+				Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRebuilding}, nil).Once()
 
 			c := newTestController(avn, grafanaKind, nil)
 			_, err := c.Observe(t.Context(), gf)
@@ -881,7 +923,7 @@ spec:
 			expectReplicaMissing(avn, gf)
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, "source-svc").
-				Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning}, nil).Once()
+				Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRunning}, nil).Once()
 			avn.EXPECT().
 				ServiceBackupsGet(mock.Anything, gf.Spec.Project, "source-svc").
 				Return(&service.ServiceBackupsGetOut{Backups: []service.BackupOut{}}, nil).Once()
@@ -901,6 +943,7 @@ spec:
 			avn.EXPECT().
 				ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, [][2]string{service.ServiceGetIncludeSecrets(true)}).
 				Return(inSync(gf, &service.ServiceGetOut{
+					ServiceType:    string(serviceTypeGrafana),
 					State:          service.ServiceStateTypeRunning,
 					ConnectionInfo: &service.ConnectionInfoOut{Grafana: []string{"replica.example.com"}},
 				}), nil).Once()
@@ -945,8 +988,9 @@ spec:
 		require.NoError(t, corev1.AddToScheme(scheme))
 
 		runningPGOut := &service.ServiceGetOut{
-			Plan:  "hobby",
-			State: service.ServiceStateTypeRunning,
+			ServiceType: string(serviceTypePostgreSQL),
+			Plan:        "hobby",
+			State:       service.ServiceStateTypeRunning,
 			ServiceUriParams: map[string]string{
 				"host":     "pg.example.com",
 				"port":     "5432",
@@ -1121,7 +1165,7 @@ spec:
 			avn := avngen.NewMockClient(t)
 			avn.EXPECT().
 				ServiceGet(mock.Anything, pg.Spec.Project, pg.Name, mock.Anything).
-				Return(inSync(pg, &service.ServiceGetOut{State: service.ServiceStateTypePoweroff}), nil).Once()
+				Return(inSync(pg, &service.ServiceGetOut{ServiceType: string(serviceTypePostgreSQL), State: service.ServiceStateTypePoweroff}), nil).Once()
 
 			c := newTestController(avn, postgreSQLKind, k8s)
 			_, err := c.Observe(t.Context(), pg)
@@ -1144,7 +1188,8 @@ spec:
 			markGeneration(pg, 1)
 
 			svcOut := &service.ServiceGetOut{
-				State: service.ServiceStateTypeRunning,
+				ServiceType: string(serviceTypePostgreSQL),
+				State:       service.ServiceStateTypeRunning,
 				ServiceUriParams: map[string]string{
 					"host":     "pg.example.com",
 					"port":     "5432",
@@ -1197,8 +1242,9 @@ spec:
 			restURI := "https://rest.example.com"
 			schemaURI := "https://schema.example.com"
 			svcOut := &service.ServiceGetOut{
-				State: service.ServiceStateTypeRunning,
-				Users: []service.UserOut{{Username: "avnadmin", Password: "pw"}},
+				ServiceType: string(serviceTypeKafka),
+				State:       service.ServiceStateTypeRunning,
+				Users:       []service.UserOut{{Username: "avnadmin", Password: "pw"}},
 				ServiceUriParams: map[string]string{
 					"host": "kafka.example.com",
 					"port": "9092",
@@ -1457,7 +1503,7 @@ func TestServiceController_Create(t *testing.T) {
 		// The service is back, still rebuilding: Observe must route to Update, not poll.
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
-			Return(&service.ServiceGetOut{State: service.ServiceStateTypeRebuilding}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRebuilding}, nil).Once()
 		obs, err = c.Observe(t.Context(), gf)
 		require.NoError(t, err)
 		require.True(t, obs.ResourceExists)
@@ -1753,7 +1799,7 @@ func TestServiceController_Update(t *testing.T) {
 			Return(&service.ServiceBackupsGetOut{Backups: []service.BackupOut{{BackupName: "b1"}}}, nil).Once()
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
-			Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRunning}, nil).Once()
 		avn.EXPECT().
 			ServiceUpdate(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 			Run(func(_ context.Context, _, _ string, in *service.ServiceUpdateIn, _ ...[2]string) { updateReq = in }).
@@ -1799,7 +1845,7 @@ func TestServiceController_Update(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
-			Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRunning}, nil).Once()
 		avn.EXPECT().
 			ServiceUpdate(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 			Return(&service.ServiceUpdateOut{}, nil).Once()
@@ -1826,7 +1872,7 @@ func TestServiceController_Update(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
-			Return(&service.ServiceGetOut{State: service.ServiceStateTypePoweroff}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypePoweroff}, nil).Once()
 		avn.EXPECT().
 			ServiceUpdate(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 			Return(&service.ServiceUpdateOut{}, nil).Once()
@@ -1865,6 +1911,7 @@ func TestServiceController_Update(t *testing.T) {
 				avn.EXPECT().
 					ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
 					Return(&service.ServiceGetOut{
+						ServiceType:         string(serviceTypeGrafana),
 						State:               service.ServiceStateTypeRunning,
 						ServiceIntegrations: []service.ServiceIntegrationOut{{IntegrationType: service.IntegrationTypeAutoscaler}},
 					}, nil).Once()
@@ -1895,8 +1942,9 @@ func TestServiceController_Update(t *testing.T) {
 		avn.EXPECT().
 			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
 			Return(&service.ServiceGetOut{
-				State:      service.ServiceStateTypeRunning,
-				UserConfig: map[string]any{"pg_version": "15"},
+				ServiceType: string(serviceTypePostgreSQL),
+				State:       service.ServiceStateTypeRunning,
+				UserConfig:  map[string]any{"pg_version": "15"},
 			}, nil).Once()
 		// Upgrade check task fails -> Update returns error and never calls ServiceUpdate.
 		avn.EXPECT().
@@ -1920,8 +1968,9 @@ func TestServiceController_Update(t *testing.T) {
 		avn.EXPECT().
 			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
 			Return(&service.ServiceGetOut{
-				State:      service.ServiceStateTypeRunning,
-				UserConfig: map[string]any{"pg_version": "15"},
+				ServiceType: string(serviceTypePostgreSQL),
+				State:       service.ServiceStateTypeRunning,
+				UserConfig:  map[string]any{"pg_version": "15"},
 			}, nil).Once()
 		avn.EXPECT().
 			ServiceTaskCreate(mock.Anything, pg.Spec.Project, pg.Name, mock.Anything).
@@ -1946,7 +1995,7 @@ func TestServiceController_Update(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
-			Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypePostgreSQL), State: service.ServiceStateTypeRunning}, nil).Once()
 		avn.EXPECT().
 			ServiceTaskCreate(mock.Anything, pg.Spec.Project, pg.Name, mock.Anything).
 			Return(&service.ServiceTaskCreateOut{TaskId: "task-1"}, nil).Once()
@@ -1984,7 +2033,7 @@ func TestServiceController_Update(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
-			Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRunning}, nil).Once()
 		avn.EXPECT().
 			ServiceUpdate(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 			Return(&service.ServiceUpdateOut{}, nil).Once()
@@ -2006,7 +2055,7 @@ func TestServiceController_Update(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
-			Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning, ProjectVpcId: "vpc-console"}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRunning, ProjectVpcId: "vpc-console"}, nil).Once()
 		avn.EXPECT().
 			ServiceUpdate(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 			Run(func(_ context.Context, _, _ string, in *service.ServiceUpdateIn, _ ...[2]string) { updateReq = in }).
@@ -2043,7 +2092,7 @@ func TestServiceController_Update(t *testing.T) {
 				avn := avngen.NewMockClient(t)
 				avn.EXPECT().
 					ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
-					Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning, ProjectVpcId: "vpc-console"}, nil).Once()
+					Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRunning, ProjectVpcId: "vpc-console"}, nil).Once()
 				avn.EXPECT().
 					ServiceUpdate(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 					Run(func(_ context.Context, _, _ string, in *service.ServiceUpdateIn, _ ...[2]string) { updateReq = in }).
@@ -2094,7 +2143,7 @@ func TestServiceController_Update(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
-			Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRunning}, nil).Once()
 		avn.EXPECT().
 			ServiceUpdate(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 			Run(func(_ context.Context, _, _ string, in *service.ServiceUpdateIn, _ ...[2]string) { updateReq = in }).
@@ -2118,7 +2167,7 @@ func TestServiceController_Update(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, gf.Spec.Project, gf.Name).
-			Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypeGrafana), State: service.ServiceStateTypeRunning}, nil).Once()
 		avn.EXPECT().
 			ServiceUpdate(mock.Anything, gf.Spec.Project, gf.Name, mock.Anything).
 			Run(func(_ context.Context, _, _ string, in *service.ServiceUpdateIn, _ ...[2]string) { updateReq = in }).
@@ -2158,7 +2207,7 @@ func TestServiceController_Update(t *testing.T) {
 			avn := avngen.NewMockClient(t)
 			avn.EXPECT().
 				ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
-				Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning, UserConfig: map[string]any{"pg_version": "16"}}, nil).Once()
+				Return(&service.ServiceGetOut{ServiceType: string(serviceTypePostgreSQL), State: service.ServiceStateTypeRunning, UserConfig: map[string]any{"pg_version": "16"}}, nil).Once()
 			avn.EXPECT().
 				ServiceUpdate(mock.Anything, pg.Spec.Project, pg.Name, mock.Anything).
 				Run(func(_ context.Context, _, _ string, in *service.ServiceUpdateIn, _ ...[2]string) { updateReq = in }).
@@ -2201,7 +2250,7 @@ func TestServiceController_Update(t *testing.T) {
 			avn := avngen.NewMockClient(t)
 			avn.EXPECT().
 				ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
-				Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning, UserConfig: map[string]any{"pg_version": "16"}}, nil).Once()
+				Return(&service.ServiceGetOut{ServiceType: string(serviceTypePostgreSQL), State: service.ServiceStateTypeRunning, UserConfig: map[string]any{"pg_version": "16"}}, nil).Once()
 			avn.EXPECT().
 				ServiceUpdate(mock.Anything, pg.Spec.Project, pg.Name, mock.Anything).
 				Return(&service.ServiceUpdateOut{}, nil).Once()
@@ -2269,6 +2318,26 @@ func TestServiceController_Update(t *testing.T) {
 			require.NotErrorIs(t, err, errPreconditionNotMet)
 		})
 	})
+	t.Run("service of another type -> errServiceTypeMismatch, no beforeUpdate, no ServiceUpdate", func(t *testing.T) {
+		t.Parallel()
+
+		pg := newObjectFromYAML[v1alpha1.PostgreSQL](t, yamlPostgres)
+		pg.Spec.Powered = new(true)
+
+		avn := avngen.NewMockClient(t)
+		avn.EXPECT().
+			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypeKafka), State: service.ServiceStateTypeRunning}, nil).Once()
+
+		kind := postgreSQLKind
+		kind.beforeUpdate = func(context.Context, avngen.Client, *v1alpha1.PostgreSQL, *service.ServiceGetOut) error {
+			t.Fatal("beforeUpdate must not run on a service of another type")
+			return nil
+		}
+		c := newTestController(avn, kind, nil)
+		_, err := c.Update(t.Context(), pg)
+		require.ErrorIs(t, err, errServiceTypeMismatch)
+	})
 }
 
 // TestServiceController_Delete: parity with the legacy genericServiceHandler.delete.
@@ -2301,7 +2370,7 @@ func TestServiceController_Delete(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
-			Return(&service.ServiceGetOut{TerminationProtection: true, ProjectVpcId: "vpc-1"}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypePostgreSQL), TerminationProtection: true, ProjectVpcId: "vpc-1"}, nil).Once()
 		// A null project_vpc_id would move the service out of its VPC right before the delete.
 		updateCall := avn.EXPECT().
 			ServiceUpdate(mock.Anything, pg.Spec.Project, pg.Name, &service.ServiceUpdateIn{
@@ -2327,7 +2396,7 @@ func TestServiceController_Delete(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
-			Return(&service.ServiceGetOut{}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypePostgreSQL)}, nil).Once()
 		// No ServiceUpdate: the mock fails on an unexpected call.
 		avn.EXPECT().
 			ServiceDelete(mock.Anything, pg.Spec.Project, pg.Name).
@@ -2380,7 +2449,7 @@ func TestServiceController_Delete(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
-			Return(&service.ServiceGetOut{TerminationProtection: true}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypePostgreSQL), TerminationProtection: true}, nil).Once()
 		avn.EXPECT().
 			ServiceUpdate(mock.Anything, pg.Spec.Project, pg.Name, mock.Anything).
 			Return(nil, newAivenError(404, "Service not found")).Once()
@@ -2401,7 +2470,7 @@ func TestServiceController_Delete(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
-			Return(&service.ServiceGetOut{TerminationProtection: true}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypePostgreSQL), TerminationProtection: true}, nil).Once()
 		avn.EXPECT().
 			ServiceUpdate(mock.Anything, pg.Spec.Project, pg.Name, mock.Anything).
 			Return(nil, newAivenError(403, "Forbidden")).Once()
@@ -2420,7 +2489,7 @@ func TestServiceController_Delete(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
-			Return(&service.ServiceGetOut{}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypePostgreSQL)}, nil).Once()
 		avn.EXPECT().
 			ServiceDelete(mock.Anything, pg.Spec.Project, pg.Name).
 			Return(newAivenError(404, "Service not found")).Once()
@@ -2438,7 +2507,7 @@ func TestServiceController_Delete(t *testing.T) {
 		avn := avngen.NewMockClient(t)
 		avn.EXPECT().
 			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
-			Return(&service.ServiceGetOut{}, nil).Once()
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypePostgreSQL)}, nil).Once()
 		avn.EXPECT().
 			ServiceDelete(mock.Anything, pg.Spec.Project, pg.Name).
 			Return(newAivenError(500, "Internal error")).Once()
@@ -2446,5 +2515,33 @@ func TestServiceController_Delete(t *testing.T) {
 		c := newTestController(avn, postgreSQLKind, nil)
 		err := c.Delete(t.Context(), pg)
 		require.ErrorContains(t, err, "failed to delete service in Aiven")
+	})
+	t.Run("service of another type -> finalizer removed, no ServiceUpdate, no ServiceDelete", func(t *testing.T) {
+		t.Parallel()
+
+		pg := newPG(t, new(false))
+		pg.Namespace = "default"
+		pg.Finalizers = []string{instanceDeletionFinalizer}
+		pg.DeletionTimestamp = new(metav1.Now())
+
+		avn := avngen.NewMockClient(t)
+		avn.EXPECT().
+			ServiceGet(mock.Anything, pg.Spec.Project, pg.Name).
+			Return(&service.ServiceGetOut{ServiceType: string(serviceTypeKafka), TerminationProtection: true}, nil).Once()
+
+		scheme := newLifecycleScheme(t)
+		k8s := fake.NewClientBuilder().WithScheme(scheme).WithStatusSubresource(&v1alpha1.PostgreSQL{}).WithObjects(pg).Build()
+		r := newPostgreSQLReconciler(Controller{
+			Client:       k8s,
+			Scheme:       scheme,
+			Recorder:     record.NewFakeRecorder(10),
+			DefaultToken: "test-token",
+		}).(*Reconciler[*v1alpha1.PostgreSQL])
+		r.newAivenGeneratedClient = func(_, _, _ string) (avngen.Client, error) { return avn, nil }
+
+		_, err := r.Reconcile(t.Context(), ctrlruntime.Request{NamespacedName: types.NamespacedName{Name: pg.Name, Namespace: pg.Namespace}})
+		require.NoError(t, err)
+		err = k8s.Get(t.Context(), types.NamespacedName{Name: pg.Name, Namespace: pg.Namespace}, &v1alpha1.PostgreSQL{})
+		require.True(t, apierrors.IsNotFound(err), "finalizer removed, object gone: %v", err)
 	})
 }

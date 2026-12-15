@@ -28,6 +28,9 @@ import (
 // ServiceCreateIn has no powered flag, so the resource cannot be reconciled until powered is true.
 var errServiceCreatePoweredOff = errors.New("service does not exist at Aiven and cannot be created powered off: set powered to true, then power it off once it is running")
 
+// errServiceTypeMismatch: a service with the resource's name exists at Aiven but is of another type.
+var errServiceTypeMismatch = errors.New("service type mismatch")
+
 // serviceController is the AivenController[T] implementation shared by all Aiven service resources.
 // Per-kind behavior comes from kind.
 type serviceController[T v1alpha1.ServiceObject] struct {
@@ -67,6 +70,10 @@ func (c *serviceController[T]) Observe(ctx context.Context, obj T) (Observation,
 	}
 	if avnService == nil {
 		return c.observeMissing(ctx, obj)
+	}
+	if err := c.checkServiceType(avnService); err != nil {
+		markInstanceNotReconciled(obj)
+		return Observation{}, err
 	}
 
 	status := obj.ServiceStatus()
@@ -165,6 +172,14 @@ func (c *serviceController[T]) getService(ctx context.Context, obj T, includeSec
 		return nil, fmt.Errorf("failed to get service from Aiven: %w", err)
 	}
 	return avnService, nil
+}
+
+// checkServiceType rejects a live service of another type than the kind's.
+func (c *serviceController[T]) checkServiceType(live *service.ServiceGetOut) error {
+	if live.ServiceType != string(c.kind.serviceType) {
+		return fmt.Errorf("%w: the service at Aiven is of type %q, not %q", errServiceTypeMismatch, live.ServiceType, c.kind.serviceType)
+	}
+	return nil
 }
 
 // observeMissing reports a service missing at Aiven, so Create runs once the preconditions pass.
@@ -372,6 +387,9 @@ func (c *serviceController[T]) Update(ctx context.Context, obj T) (UpdateResult,
 	if err != nil {
 		return UpdateResult{}, fmt.Errorf("failed to fetch service: %w", err)
 	}
+	if err := c.checkServiceType(oldService); err != nil {
+		return UpdateResult{}, err
+	}
 
 	// The autoscaler owns the disk: the spec's size is not sent, with a Warning on a spec change.
 	diskSpace := v1alpha1.ConvertDiskSpace(spec.DiskSpace)
@@ -445,10 +463,16 @@ func (c *serviceController[T]) Delete(ctx context.Context, obj T) error {
 	case isNotFound(err):
 	case err != nil:
 		return fmt.Errorf("failed to fetch service: %w", err)
-	case live.TerminationProtection:
-		req := service.ServiceUpdateIn{TerminationProtection: new(false), ProjectVpcId: NilIfZero(live.ProjectVpcId)}
-		if _, err := c.avnGen.ServiceUpdate(ctx, spec.Project, obj.GetName(), &req); err != nil && !isNotFound(err) {
-			return fmt.Errorf("failed to disable termination protection before deletion: %w", err)
+	default:
+		// Another kind's service is left at Aiven untouched.
+		if err := c.checkServiceType(live); err != nil {
+			return fmt.Errorf("%w: %w", errDeletionSkipped, err)
+		}
+		if live.TerminationProtection {
+			req := service.ServiceUpdateIn{TerminationProtection: new(false), ProjectVpcId: NilIfZero(live.ProjectVpcId)}
+			if _, err := c.avnGen.ServiceUpdate(ctx, spec.Project, obj.GetName(), &req); err != nil && !isNotFound(err) {
+				return fmt.Errorf("failed to disable termination protection before deletion: %w", err)
+			}
 		}
 	}
 
