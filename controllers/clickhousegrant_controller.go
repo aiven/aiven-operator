@@ -88,13 +88,15 @@ func (r *ClickhouseGrantController) applyGrants(ctx context.Context, g *v1alpha1
 		}
 	}
 
+	// Stored before granting: a failed GRANT may have applied part of the spec,
+	// and the next reconciliation or deletion must revoke it.
+	g.Status.State = g.Spec.Grants.DeepCopy()
+
 	// Grants new privileges
 	if err := grantSpecGrants(ctx, r.avnGen, g); err != nil {
 		return err
 	}
 
-	// Stores the applied grants so the next reconciliation can revoke them before re-granting.
-	g.Status.State = g.Spec.Grants.DeepCopy()
 	markInstanceRunning(g)
 	return nil
 }

@@ -214,8 +214,8 @@ func TestClickhouseGrantController_Create(t *testing.T) {
 
 		_, err := ctrl.Create(t.Context(), grant)
 		require.ErrorIs(t, err, assert.AnError)
-		// State must not advance when granting fails.
-		require.Nil(t, grant.Status.State)
+		// State records the spec even when granting fails: part of it may have been granted.
+		require.Equal(t, grant.Spec.Grants, *grant.Status.State)
 		// The resource must not keep advertising itself as running after a failed apply.
 		require.NotContains(t, grant.Annotations, instanceIsRunningAnnotation)
 	})
@@ -257,6 +257,34 @@ func TestClickhouseGrantController_Update(t *testing.T) {
 
 		require.Equal(t, grant.Spec.Grants, *grant.Status.State)
 		require.Equal(t, "true", grant.Annotations[instanceIsRunningAnnotation])
+	})
+
+	t.Run("Revokes grants of a failed update after they leave the spec", func(t *testing.T) {
+		grant := newObjectFromYAML[v1alpha1.ClickhouseGrant](t, yamlClickhouseGrant)
+
+		router := &chQueryRouter{errFor: map[string]error{"`test-role`": newAivenError(http.StatusInternalServerError, "boom")}}
+		avn := avngen.NewMockClient(t)
+		avn.EXPECT().
+			ServiceClickHouseQuery(mock.Anything, grant.Spec.Project, grant.Spec.ServiceName, mock.Anything).
+			RunAndReturn(router.handle)
+
+		ctrl := &ClickhouseGrantController{avnGen: avn}
+		_, err := ctrl.Create(t.Context(), grant)
+		require.ErrorContains(t, err, "boom")
+
+		// SELECT was granted before the role grant failed, then the user removes it from the spec.
+		grant.Spec.PrivilegeGrants = nil
+		router.errFor = nil
+		router.executed = nil
+
+		_, err = ctrl.Update(t.Context(), grant)
+		require.NoError(t, err)
+		require.Equal(t, []string{
+			"REVOKE SELECT ON `test-db`.* FROM `test-user` ",
+			"REVOKE `test-role` FROM `test-user` ",
+			"GRANT `test-role` TO `test-user` ",
+		}, router.executed)
+		require.Equal(t, grant.Spec.Grants, *grant.Status.State)
 	})
 }
 

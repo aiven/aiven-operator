@@ -11,6 +11,7 @@
 - Fix `ClickhouseGrant` deletion leaving privileges in place when `spec` was changed shortly before the
   delete or after a failed update: it now revokes the grants that were last applied as well as those in
   `spec`. A grantee or role that no longer exists no longer stops the others from being revoked
+- Fix `ClickhouseGrant` keeping privileges granted by a failed update after they are removed from `spec`
 - Add `Grafana` field `userConfig.auth_azuread.org_mapping`, type `array`: Map Azure AD groups to Grafana
   organizations and roles
 - Add `Grafana` field `userConfig.auth_azuread.skip_org_role_sync`, type `boolean`: Stop automatically

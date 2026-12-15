@@ -184,7 +184,7 @@ ClickhouseGrant is the Schema for the ClickhouseGrants API
 
 !!! Warning
 
-    Due to the way ClickHouse operates, updating this resource first revokes the existing privileges.
+    Due to the way ClickHouse operates, updating this resource revokes all its privileges, then grants the spec. Grantees lose even unchanged privileges until the update finishes, and if granting fails, until the next successful update.
 
 **Required**
 
@@ -207,8 +207,8 @@ ClickhouseGrantSpec defines the desired state of ClickhouseGrant.
 **Optional**
 
 - [`authSecretRef`](#spec.authSecretRef-property){: name='spec.authSecretRef-property'} (object). Authentication reference to Aiven token in a secret. See below for [nested schema](#spec.authSecretRef).
-- [`privilegeGrants`](#spec.privilegeGrants-property){: name='spec.privilegeGrants-property'} (array of objects). Configuration to grant a privilege. Privileges not in the manifest are revoked. Existing privileges are retained; new ones are granted. See below for [nested schema](#spec.privilegeGrants).
-- [`roleGrants`](#spec.roleGrants-property){: name='spec.roleGrants-property'} (array of objects). Configuration to grant a role. Role grants not in the manifest are revoked. Existing role grants are retained; new ones are granted. See below for [nested schema](#spec.roleGrants).
+- [`privilegeGrants`](#spec.privilegeGrants-property){: name='spec.privilegeGrants-property'} (array of objects). Configuration to grant a privilege. Privileges not in the manifest are revoked. See below for [nested schema](#spec.privilegeGrants).
+- [`roleGrants`](#spec.roleGrants-property){: name='spec.roleGrants-property'} (array of objects). Configuration to grant a role. Role grants not in the manifest are revoked. See below for [nested schema](#spec.roleGrants).
 
 ## authSecretRef {: #spec.authSecretRef }
 
