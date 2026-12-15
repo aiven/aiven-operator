@@ -26,7 +26,7 @@ spec:
         openAPIV3Schema:
           description: |-
             ClickhouseGrant is the Schema for the ClickhouseGrants API
-            Warning: Due to the way ClickHouse operates, updating this resource first revokes the existing privileges.
+            Warning: Due to the way ClickHouse operates, updating this resource revokes all its privileges, then grants the spec. Grantees lose even unchanged privileges until the update finishes, and if granting fails, until the next successful update.
           properties:
             apiVersion:
               description: |-
@@ -64,8 +64,7 @@ spec:
                 privilegeGrants:
                   description:
                     Configuration to grant a privilege. Privileges not in
-                    the manifest are revoked. Existing privileges are retained; new
-                    ones are granted.
+                    the manifest are revoked.
                   items:
                     description: |-
                       PrivilegeGrant represents the privileges to be granted to users or roles.
@@ -137,8 +136,7 @@ spec:
                 roleGrants:
                   description:
                     Configuration to grant a role. Role grants not in the
-                    manifest are revoked. Existing role grants are retained; new ones
-                    are granted.
+                    manifest are revoked.
                   items:
                     description: |-
                       RoleGrant represents the roles to be assigned to users or roles.
@@ -259,8 +257,7 @@ spec:
                     privilegeGrants:
                       description:
                         Configuration to grant a privilege. Privileges not
-                        in the manifest are revoked. Existing privileges are retained;
-                        new ones are granted.
+                        in the manifest are revoked.
                       items:
                         description: |-
                           PrivilegeGrant represents the privileges to be granted to users or roles.
@@ -324,8 +321,7 @@ spec:
                     roleGrants:
                       description:
                         Configuration to grant a role. Role grants not in
-                        the manifest are revoked. Existing role grants are retained;
-                        new ones are granted.
+                        the manifest are revoked.
                       items:
                         description: |-
                           RoleGrant represents the roles to be assigned to users or roles.

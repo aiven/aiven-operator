@@ -61,9 +61,9 @@ type RoleGrant struct {
 }
 
 type Grants struct {
-	// Configuration to grant a privilege. Privileges not in the manifest are revoked. Existing privileges are retained; new ones are granted.
+	// Configuration to grant a privilege. Privileges not in the manifest are revoked.
 	PrivilegeGrants []PrivilegeGrant `json:"privilegeGrants,omitempty"`
-	// Configuration to grant a role. Role grants not in the manifest are revoked. Existing role grants are retained; new ones are granted.
+	// Configuration to grant a role. Role grants not in the manifest are revoked.
 	RoleGrants []RoleGrant `json:"roleGrants,omitempty"`
 }
 
@@ -95,7 +95,7 @@ type ClickhouseGrantStatus struct {
 //+kubebuilder:subresource:status
 
 // ClickhouseGrant is the Schema for the ClickhouseGrants API
-// Warning: Due to the way ClickHouse operates, updating this resource first revokes the existing privileges.
+// Warning: Due to the way ClickHouse operates, updating this resource revokes all its privileges, then grants the spec. Grantees lose even unchanged privileges until the update finishes, and if granting fails, until the next successful update.
 // +kubebuilder:printcolumn:name="Project",type="string",JSONPath=".spec.project"
 // +kubebuilder:printcolumn:name="Service Name",type="string",JSONPath=".spec.serviceName"
 type ClickhouseGrant struct {
