@@ -482,10 +482,6 @@ func (r *Reconciler[T]) updateResource(ctx context.Context, controller AivenCont
 
 	res, err := controller.Update(ctx, obj)
 	if err != nil {
-		if isNotFound(err) {
-			return ctrl.Result{RequeueAfter: requeueTimeout}, nil
-		}
-
 		if requeue, ok := r.handlePreconditionNotMet(ctx, obj, err); ok {
 			return requeue, nil
 		}

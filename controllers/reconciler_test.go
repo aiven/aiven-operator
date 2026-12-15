@@ -1359,6 +1359,97 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}, recorderEvents(recorder))
 	})
 
+	t.Run("Not found from Update persists an error and the next pass observes", func(t *testing.T) {
+		errNotFound := NewNotFound("not found")
+		cases := map[string]struct {
+			secondPass  func(*MockAivenController[*v1alpha1.ClickhouseUser])
+			wantCreate  bool
+			wantWarning string
+		}{
+			"resource gone at Aiven is recreated": {
+				secondPass: func(c *MockAivenController[*v1alpha1.ClickhouseUser]) {
+					c.EXPECT().Observe(mock.Anything, mock.Anything).Return(Observation{ResourceExists: false}, nil).Once()
+					c.EXPECT().Create(mock.Anything, mock.Anything).Return(CreateResult{}, nil).Once()
+				},
+				wantCreate: true,
+			},
+			"dependency gone at Observe does not create": {
+				secondPass: func(c *MockAivenController[*v1alpha1.ClickhouseUser]) {
+					c.EXPECT().Observe(mock.Anything, mock.Anything).Return(Observation{}, errNotFound).Once()
+				},
+				wantWarning: "Warning UnableToWaitForPreconditions " + errNotFound.Error(),
+			},
+			"dependency gone at Update does not create": {
+				secondPass: func(c *MockAivenController[*v1alpha1.ClickhouseUser]) {
+					c.EXPECT().Observe(mock.Anything, mock.Anything).Return(Observation{ResourceExists: true, ResourceUpToDate: false}, nil).Once()
+					c.EXPECT().Update(mock.Anything, mock.Anything).Return(UpdateResult{}, errNotFound).Once()
+				},
+				wantWarning: "Warning UnableToWaitForInstanceToBeRunning " + errNotFound.Error(),
+			},
+		}
+		for name, tc := range cases {
+			t.Run(name, func(t *testing.T) {
+				obj := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUser)
+
+				k8sClient := fake.NewClientBuilder().
+					WithScheme(scheme).
+					WithStatusSubresource(&v1alpha1.ClickhouseUser{}).
+					WithObjects(obj).
+					Build()
+				recorder := record.NewFakeRecorder(20)
+
+				c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
+				c.EXPECT().Observe(mock.Anything, mock.Anything).Return(Observation{ResourceExists: true, ResourceUpToDate: false}, nil).Once()
+				c.EXPECT().Update(mock.Anything, mock.Anything).Return(UpdateResult{}, errNotFound).Once()
+
+				m := &mock.Mock{}
+				t.Cleanup(func() { m.AssertExpectations(t) })
+				m.On("newAivenGeneratedClient", "default-token", "v1.30.0", "v0.0.0-test").
+					Return(avngen.NewMockClient(t), nil).
+					Times(2)
+
+				r := &Reconciler[*v1alpha1.ClickhouseUser]{
+					Controller: Controller{
+						Client:          k8sClient,
+						Scheme:          scheme,
+						Recorder:        recorder,
+						DefaultToken:    "default-token",
+						KubeVersion:     "v1.30.0",
+						OperatorVersion: "v0.0.0-test",
+						PollInterval:    testPollInterval,
+					},
+					newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
+					newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
+						return c
+					},
+					newObj: func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
+				}
+				req := ctrl.Request{NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace}}
+
+				_, err := r.Reconcile(t.Context(), req)
+				require.ErrorIs(t, err, errNotFound)
+				require.Contains(t, recorderEvents(recorder), "Warning UnableToWaitForInstanceToBeRunning "+errNotFound.Error())
+
+				got := &v1alpha1.ClickhouseUser{}
+				require.NoError(t, k8sClient.Get(t.Context(), req.NamespacedName, got))
+				cond := meta.FindStatusCondition(got.Status.Conditions, ConditionTypeError)
+				require.NotNil(t, cond, "the error condition is persisted")
+				require.Equal(t, string(errConditionCreateOrUpdate), cond.Reason)
+				require.Equal(t, errNotFound.Error(), cond.Message)
+
+				tc.secondPass(c)
+				_, err = r.Reconcile(t.Context(), req)
+				if !tc.wantCreate {
+					require.Contains(t, recorderEvents(recorder), tc.wantWarning)
+					return
+				}
+				require.NoError(t, err)
+				require.NoError(t, k8sClient.Get(t.Context(), req.NamespacedName, got))
+				require.Nil(t, meta.FindStatusCondition(got.Status.Conditions, ConditionTypeError), "Create clears the error")
+			})
+		}
+	})
+
 	t.Run("Skips Update under management-policy CreateOnly and applies it once lifted", func(t *testing.T) {
 		obj := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUser)
 		obj.Generation = 2
@@ -3542,29 +3633,85 @@ func TestReconciler_updateResource(t *testing.T) {
 	require.NoError(t, clientgoscheme.AddToScheme(scheme))
 	require.NoError(t, v1alpha1.AddToScheme(scheme))
 
-	t.Run("Requeues when remote resource is not found", func(t *testing.T) {
-		obj := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUser)
-		recorder := record.NewFakeRecorder(10)
-
-		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder: recorder,
+	t.Run("Not found from Update is reported", func(t *testing.T) {
+		errNotFound := NewNotFound("instance not found")
+		cases := map[string]struct {
+			err            error
+			wantErr        string
+			wantRes        ctrl.Result
+			wantConditions []metav1.Condition
+			wantEvent      string
+		}{
+			"ordinary": {
+				err:     errNotFound,
+				wantErr: "unable to wait until instance is running: " + errNotFound.Error(),
+				wantConditions: []metav1.Condition{{
+					Type:    ConditionTypeError,
+					Status:  metav1.ConditionUnknown,
+					Reason:  string(errConditionCreateOrUpdate),
+					Message: errNotFound.Error(),
+				}},
+				wantEvent: "Warning UnableToWaitForInstanceToBeRunning " + errNotFound.Error(),
+			},
+			"wrapping errPreconditionNotMet": {
+				err:       fmt.Errorf("%w: %w", errPreconditionNotMet, errNotFound),
+				wantRes:   ctrl.Result{RequeueAfter: requeueTimeout},
+				wantEvent: "Normal PreconditionsNotMet " + errPreconditionNotMet.Error() + ": " + errNotFound.Error(),
+			},
+			"wrapping errConnInfoSecret": {
+				err:     fmt.Errorf("%w: %w", errConnInfoSecret, errNotFound),
+				wantErr: "unable to publish connection details: " + errConnInfoSecret.Error() + ": " + errNotFound.Error(),
+				wantConditions: []metav1.Condition{
+					{
+						Type:    conditionTypeRunning,
+						Status:  metav1.ConditionUnknown,
+						Reason:  string(errConditionConnInfoSecret),
+						Message: "Connection details are not published",
+					},
+					{
+						Type:    ConditionTypeError,
+						Status:  metav1.ConditionUnknown,
+						Reason:  string(errConditionConnInfoSecret),
+						Message: errConnInfoSecret.Error() + ": " + errNotFound.Error(),
+					},
+				},
+				wantEvent: "Warning CannotPublishConnectionDetails " + errConnInfoSecret.Error() + ": " + errNotFound.Error(),
 			},
 		}
+		for name, tc := range cases {
+			t.Run(name, func(t *testing.T) {
+				obj := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUser)
+				recorder := record.NewFakeRecorder(10)
 
-		errNotFound := NewNotFound("instance not found")
+				r := &Reconciler[*v1alpha1.ClickhouseUser]{
+					Controller: Controller{
+						Recorder:     recorder,
+						PollInterval: testPollInterval,
+					},
+				}
 
-		c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
-		c.EXPECT().Update(mock.Anything, mock.Anything).Return(UpdateResult{}, errNotFound).Once()
+				c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
+				c.EXPECT().Update(mock.Anything, mock.Anything).Return(UpdateResult{}, tc.err).Once()
 
-		res, err := r.updateResource(t.Context(), c, obj, Observation{})
+				res, err := r.updateResource(t.Context(), c, obj, Observation{})
 
-		require.NoError(t, err)
-		require.Equal(t, ctrl.Result{RequeueAfter: requeueTimeout}, res)
-		require.Empty(t, normalizedConditions(obj.Status.Conditions))
-		require.Equal(t, []string{
-			"Normal WaitingForInstanceToBeRunning waiting for the instance to be running",
-		}, recorderEvents(recorder))
+				if tc.wantErr == "" {
+					require.NoError(t, err)
+				} else {
+					require.EqualError(t, err, tc.wantErr)
+				}
+				require.Equal(t, tc.wantRes, res)
+				if tc.wantConditions == nil {
+					require.Empty(t, obj.Status.Conditions)
+				} else {
+					require.Equal(t, tc.wantConditions, normalizedConditions(obj.Status.Conditions))
+				}
+				require.Equal(t, []string{
+					"Normal WaitingForInstanceToBeRunning waiting for the instance to be running",
+					tc.wantEvent,
+				}, recorderEvents(recorder))
+			})
+		}
 	})
 
 	t.Run("Requeues when preconditions are not met", func(t *testing.T) {
