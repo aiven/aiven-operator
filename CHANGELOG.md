@@ -8,10 +8,10 @@
 - Fix `--development=false` being ignored: it now selects production logging defaults (JSON output,
   `info` level, stack traces on errors only). When both `--development` and `--zap-devel` are given, the
   last one on the command line wins
-- Fix `ClickhouseGrant` deletion leaving privileges in place when `spec` was changed shortly before the
-  delete or after a failed update: it now revokes the grants that were last applied as well as those in
-  `spec`. A grantee or role that no longer exists no longer stops the others from being revoked
-- Fix `ClickhouseGrant` keeping privileges granted by a failed update after they are removed from `spec`
+- Fix `ClickhouseGrant` leaving privileges in place when `spec` was changed shortly before a deletion, or
+  after a failed update had granted part of them: deletion now revokes the last attempted grants as well
+  as those in `spec`, and an update revokes the privileges a failed one granted. A grantee or role that
+  no longer exists no longer stops the others from being revoked
 - Add `Grafana` field `userConfig.auth_azuread.org_mapping`, type `array`: Map Azure AD groups to Grafana
   organizations and roles
 - Add `Grafana` field `userConfig.auth_azuread.skip_org_role_sync`, type `boolean`: Stop automatically

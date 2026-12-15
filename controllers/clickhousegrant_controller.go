@@ -66,7 +66,7 @@ func (r *ClickhouseGrantController) Update(ctx context.Context, g *v1alpha1.Clic
 
 func (r *ClickhouseGrantController) Delete(ctx context.Context, g *v1alpha1.ClickhouseGrant) error {
 	// Revokes the last applied grants, then the spec when it differs:
-	// a failed update or a dropped status write may have granted it without recording it.
+	// a dropped status write may have granted it without recording it.
 	var result error
 	if g.Status.State != nil {
 		result = revokeGrants(ctx, r.avnGen, g, g.Status.State)
