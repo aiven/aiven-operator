@@ -56,7 +56,7 @@ spec:
 
   project: my-aiven-project
   serviceName: my-kafka
-  host: my-host
+  host: "*"
   operation: Create
   patternType: LITERAL
   permissionType: ALLOW
@@ -79,8 +79,8 @@ kubectl get kafkanativeacls my-kafka-native-acl
 
 The output is similar to the following:
 ```shell
-Name                   Service Name    Project             Host       Operation    PatternType    PermissionType    
-my-kafka-native-acl    my-kafka        my-aiven-project    my-host    Create       LITERAL        ALLOW             
+Name                   Service Name    Project             Host    Operation    PatternType    PermissionType    
+my-kafka-native-acl    my-kafka        my-aiven-project    *       Create       LITERAL        ALLOW             
 ```
 
 ---

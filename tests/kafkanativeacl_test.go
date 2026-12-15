@@ -5,6 +5,7 @@ package tests
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"testing"
 	"time"
 
@@ -95,18 +96,24 @@ func TestKafkaNativeACLAdoption(t *testing.T) {
 
 	kafkaName := kafkaService.GetName()
 
+	t.Run("Aiven refuses an empty host", func(t *testing.T) {
+		in := newForeignNativeACL(randName("empty-host"))
+		in.Host = anyPointer("")
+		t.Cleanup(func() { deleteKafkaNativeACLMatches(t, cfg.Project, kafkaName, foreignNativeACLSpec(in)) })
+
+		_, err := avnGen.ServiceKafkaNativeAclAdd(ctx, cfg.Project, kafkaName, in)
+		var apiErr avngen.Error
+		require.ErrorAs(t, err, &apiErr, "Aiven accepted an empty host, so new entries can carry one again")
+		assert.Equal(t, http.StatusBadRequest, apiErr.Status)
+	})
+
 	t.Run("Aiven refuses a second identical entry", func(t *testing.T) {
 		in := newForeignNativeACL(randName("dup"))
 		spec := foreignNativeACLSpec(in)
 		t.Cleanup(func() { deleteKafkaNativeACLMatches(t, cfg.Project, kafkaName, spec) })
 
-		created, err := avnGen.ServiceKafkaNativeAclAdd(ctx, cfg.Project, kafkaName, in)
-		require.NoError(t, err, "Aiven refused an empty host, so normalizeACLHost guards a state that cannot occur")
-
-		stored, err := findKafkaNativeACLByID(ctx, cfg.Project, kafkaName, created.Id)
+		_, err := avnGen.ServiceKafkaNativeAclAdd(ctx, cfg.Project, kafkaName, in)
 		require.NoError(t, err)
-		require.NotNil(t, stored)
-		t.Logf("an empty host was stored as %q", stored.Host)
 
 		_, err = avnGen.ServiceKafkaNativeAclAdd(ctx, cfg.Project, kafkaName, in)
 		require.Error(t, err, "a duplicate add must not succeed")
@@ -131,7 +138,6 @@ func TestKafkaNativeACLAdoption(t *testing.T) {
 		s := NewSession(ctx, k8sClient)
 		defer s.Destroy(t)
 
-		// The CR carries host "*", the CRD default; the entry above was created with "".
 		require.NoError(t, s.Apply(getKafkaNativeACLYaml(
 			cfg.Project, kafkaName, aclName,
 			spec.Host, string(spec.PatternType), spec.ResourceName, spec.Principal,
@@ -347,10 +353,10 @@ func TestKafkaNativeACLAdoption(t *testing.T) {
 }
 
 // newForeignNativeACL builds an ACL to create straight through the API, as the Console or
-// Terraform would. The host is left empty rather than "*" to exercise normalizeACLHost.
+// Terraform would.
 func newForeignNativeACL(suffix string) *kafka.ServiceKafkaNativeAclAddIn {
 	return &kafka.ServiceKafkaNativeAclAddIn{
-		Host:           anyPointer(""),
+		Host:           anyPointer("*"),
 		Operation:      "Read",
 		PatternType:    "LITERAL",
 		PermissionType: "ALLOW",

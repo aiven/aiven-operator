@@ -30,7 +30,7 @@ spec:
 
   project: my-aiven-project
   serviceName: my-kafka
-  host: my-host
+  host: "*"
   operation: Create
   patternType: LITERAL
   permissionType: ALLOW
