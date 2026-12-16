@@ -545,7 +545,7 @@ func TestUpgradePipelineStepReconciler(t *testing.T) {
 		require.Equal(t, "2", got.Annotations[processedGenerationAnnotation])
 	})
 
-	t.Run("Clears stale readiness when drifted step update requeues", func(t *testing.T) {
+	t.Run("Clears stale readiness when drifted step update fails", func(t *testing.T) {
 		step := newObjectFromYAML[v1alpha1.UpgradePipelineStep](t, yamlUpgradePipelineStep)
 		step.Generation = 1
 		autoValidationDelayDays := 3
@@ -574,8 +574,8 @@ func TestUpgradePipelineStepReconciler(t *testing.T) {
 			Return(nil, newAivenError(404, "step not found")).Once()
 
 		r, res, err := runScenario(t, step, avn)
-		require.NoError(t, err)
-		require.Equal(t, ctrlruntime.Result{RequeueAfter: requeueTimeout}, res)
+		require.ErrorContains(t, err, "step not found")
+		require.Equal(t, ctrlruntime.Result{}, res)
 
 		got := &v1alpha1.UpgradePipelineStep{}
 		require.NoError(t, r.Get(t.Context(), types.NamespacedName{Name: step.Name, Namespace: step.Namespace}, got))

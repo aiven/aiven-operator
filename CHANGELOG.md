@@ -12,6 +12,9 @@
   after a failed update had granted part of them: deletion now revokes the last attempted grants as well
   as those in `spec`, and an update revokes the privileges a failed one granted. A grantee or role that
   no longer exists no longer stops the others from being revoked
+- An update that fails with "not found" from Aiven (for example, a `ClickhouseUser` whose service is gone)
+  now reports a Warning event and an `Error` condition and retries with backoff, instead of retrying every
+  10 seconds with no warning.
 - Add `Grafana` field `userConfig.auth_azuread.org_mapping`, type `array`: Map Azure AD groups to Grafana
   organizations and roles
 - Add `Grafana` field `userConfig.auth_azuread.skip_org_role_sync`, type `boolean`: Stop automatically
