@@ -27,8 +27,10 @@ flowchart TD
   D1 -->|Orphan| F0[Skip remote delete]
   D1 -->|absent| F1[Build client and delete at Aiven]
   D1 -->|other value| F2[Error condition, keep finalizer]
-  F0 --> F[Remove finalizer]
-  F1 --> F
+  F1 --> F3{Delete result}
+  F3 -->|done, skipped, or invalid token before running| F[Remove finalizer]
+  F3 -->|in progress or other error| F4[Keep finalizer and retry]
+  F0 --> F
   D -->|no| C[Resolve refs]
   C --> E[Ensure instance finalizer]
   E --> C1[Build client]

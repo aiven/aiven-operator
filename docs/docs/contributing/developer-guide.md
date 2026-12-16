@@ -24,13 +24,14 @@ Before proceeding, please ensure that you have the following dependencies instal
 - [kcat](https://github.com/edenhill/kcat)
 - base64 (Note: The macOS version does not support the `-w0` flag, which may cause some tests to not work properly)
 - [kind](https://kind.sigs.k8s.io/)
+- [Task](https://taskfile.dev/installation/)
 - [trunk.io](https://docs.trunk.io/)
 
 Create an Aiven authentication token and an Aiven project, you'll need them in the following sections:
 
 - `AIVEN_TOKEN` — your [authentication token](https://aiven.io/docs/platform/howto/create_authentication_token)
 - `AIVEN_PROJECT_NAME` — the name of you [Aiven project](https://aiven.io/docs/platform/howto/manage-project) to run the services in
-- `AIVEN_ACCOUNT_ID` — the ID of your Aiven account, required by `make test`
+- `AIVEN_ACCOUNT_ID` — the ID of your Aiven account, required by the integration suite
 
 Optional dependencies:
 
@@ -136,11 +137,11 @@ See the [GKE Development Setup](../../../gke/README.md) for detailed instruction
 
 ## Testing
 
-For this section you'll need to set `export AIVEN_TOKEN=...` and an `export AIVEN_PROJECT_NAME=...` as well as `export ENABLE_WEBHOOKS=false` (see [Prerequisites](./developer-guide.md#prerequisites)).
+For this section you'll need to set `export AIVEN_TOKEN=...` and an `export AIVEN_PROJECT_NAME=...` (see [Prerequisites](./developer-guide.md#prerequisites)).
 
 !!! note
 
-    If you encounter any issues with webhooks, you have the option to disable them by running `export ENABLE_WEBHOOKS=false`
+    If you encounter any issues with webhooks in a locally run operator (`make run`), you can disable them by running `export ENABLE_WEBHOOKS=false`. The envtest suite always registers its own webhooks.
 
 ### Unit
 
@@ -148,8 +149,10 @@ Running the unit tests, which need no Aiven access, is possible by running `task
 
 ### Integration
 
-`make test` (or `task test`) runs the envtest suite in `tests/`, which talks to the real Aiven API and needs
-`AIVEN_TOKEN`, `AIVEN_PROJECT_NAME` and `AIVEN_ACCOUNT_ID`. To run a targeted test, use `run=TestGrafana make test`.
+The envtest suite in `tests/` talks to the real Aiven API and needs `AIVEN_TOKEN`, `AIVEN_PROJECT_NAME` and
+`AIVEN_ACCOUNT_ID`. Every test file has a build tag: pass `suite` for the shared setup and a group tag such as `kafka` or `grafana`
+to select tests. Run `make test-tag tag=grafana` for the Grafana group, or
+`task test -- -tags=suite,grafana '-run=^TestGrafana$'` to run only `TestGrafana`.
 
 ### e2e
 
