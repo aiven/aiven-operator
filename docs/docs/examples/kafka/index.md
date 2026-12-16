@@ -27,7 +27,7 @@ spec:
     name: aiven-token
     key: token
 
-  # outputs the Kafka connection on the `kafka-connection` Secret
+  # outputs the Kafka connection on the `kafka-auth` Secret
   connInfoSecretTarget:
     name: kafka-auth
 
@@ -45,7 +45,7 @@ spec:
 
   # specific Kafka configuration
   userConfig:
-    kafka_version: "2.7"
+    kafka_version: "4.0"
 ```
 
 2\. Create the following resource on Kubernetes:
@@ -252,7 +252,7 @@ spec:
     key: token
 
   # the Secret name we will store the users' connection information
-  # looks exactly the same as the Secret generated when creating the Kafka cluster
+  # its keys are prefixed with `SERVICEUSER_`
   # we will use this Secret to produce and consume events later!
   connInfoSecretTarget:
     name: kafka-crab-connection
@@ -317,17 +317,17 @@ spec:
         [
           "kcat",
           "-b",
-          "$(HOST):$(PORT)",
+          "$(SERVICEUSER_HOST):$(SERVICEUSER_PORT)",
           "-X",
           "security.protocol=SSL",
           "-X",
-          "ssl.key.location=/crab-auth/ACCESS_KEY",
+          "ssl.key.location=/crab-auth/SERVICEUSER_ACCESS_KEY",
           "-X",
-          "ssl.key.password=$(PASSWORD)",
+          "ssl.key.password=$(SERVICEUSER_PASSWORD)",
           "-X",
-          "ssl.certificate.location=/crab-auth/ACCESS_CERT",
+          "ssl.certificate.location=/crab-auth/SERVICEUSER_ACCESS_CERT",
           "-X",
-          "ssl.ca.location=/crab-auth/CA_CERT",
+          "ssl.ca.location=/crab-auth/SERVICEUSER_CA_CERT",
           "-P",
           "-t",
           "random-strings",
@@ -384,16 +384,16 @@ spec:
           value: "true"
 
         - name: KAFKA_BROKERS
-          value: $(HOST):$(PORT)
+          value: $(SERVICEUSER_HOST):$(SERVICEUSER_PORT)
         - name: KAFKA_TLS_PASSPHRASE
-          value: $(PASSWORD)
+          value: $(SERVICEUSER_PASSWORD)
 
         - name: KAFKA_TLS_CAFILEPATH
-          value: /crab-auth/CA_CERT
+          value: /crab-auth/SERVICEUSER_CA_CERT
         - name: KAFKA_TLS_CERTFILEPATH
-          value: /crab-auth/ACCESS_CERT
+          value: /crab-auth/SERVICEUSER_ACCESS_CERT
         - name: KAFKA_TLS_KEYFILEPATH
-          value: /crab-auth/ACCESS_KEY
+          value: /crab-auth/SERVICEUSER_ACCESS_KEY
 
       # inject all connection information as environment variables
       envFrom:

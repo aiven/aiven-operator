@@ -128,6 +128,13 @@ kubectl delete project my-project
 
 The Aiven project and its services are preserved.
 
+!!! note "Webhook rejects the delete"
+    With webhooks enabled, the delete is rejected with `project with an open balance cannot be deleted`
+    when the `Project` has no `spec.accountId` and `status.estimatedBalance` is not `0.00`. The `Orphan`
+    annotation does not bypass this check. Do not set `spec.accountId` to get past it: a spec change makes the
+    `Project` controller send a full project update to Aiven. Settle the balance, wait until
+    `status.estimatedBalance` shows `0.00`, then retry.
+
 The connection secret is owned by the `Project` and is garbage collected along with it. If you want
 to reuse the same secret name in the next step, wait for it to actually disappear:
 

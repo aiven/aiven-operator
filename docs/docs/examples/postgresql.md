@@ -49,7 +49,7 @@ spec:
 
   # specific PostgreSQL configuration
   userConfig:
-    pg_version: "11"
+    pg_version: "17"
 ```
 
 2\. Create the service by applying the configuration:
@@ -71,7 +71,7 @@ NAME        PROJECT        REGION                PLAN        STATE
 pg-sample   your-project   google-europe-west1   startup-4   RUNNING
 ```
 
-The resource can stay in the `BUILDING` state for a couple of minutes. Once the state changes to `RUNNING`, you are
+The resource can stay in the `REBUILDING` state for a couple of minutes. Once the state changes to `RUNNING`, you are
 ready to access it.
 
 ## Use the connection Secret
@@ -137,7 +137,7 @@ metadata:
 spec:
   restartPolicy: Never
   containers:
-    - image: postgres:11-alpine
+    - image: postgres:17-alpine
       name: postgres
       command: ["psql", "$(DATABASE_URI)", "-c", "SELECT version();"]
 
@@ -149,7 +149,13 @@ spec:
 
 It runs once and stops, due to the `restartPolicy: Never` flag.
 
-2\. Inspect the log:
+2\. Create the Pod:
+
+```shell
+kubectl apply -f pod-psql.yaml
+```
+
+3\. Inspect the log:
 
 ```shell
 kubectl logs psql-test-connection
@@ -160,7 +166,7 @@ The output is similar to the following:
 ```{ .shell .no-copy }
                                            version
 ---------------------------------------------------------------------------------------------
- PostgreSQL 11.12 on x86_64-pc-linux-gnu, compiled by gcc, a 68c5366192 p 6b9244f01a, 64-bit
+ PostgreSQL 17.0 on x86_64-pc-linux-gnu, compiled by gcc, a 68c5366192 p 6b9244f01a, 64-bit
 (1 row)
 ```
 
@@ -188,6 +194,12 @@ spec:
   project: PROJECT_NAME
   lcCollate: en_US.UTF-8
   lcCtype: en_US.UTF-8
+```
+
+Apply the file with:
+
+```shell
+kubectl apply -f pg-database-sample.yaml
 ```
 
 You can now connect to the `pg-database-sample` using the credentials stored in the `pg-connection` Secret.
@@ -229,17 +241,21 @@ named `pg-service-user-connection`:
 kubectl get secret pg-service-user-connection -o json | jq '.data | map_values(@base64d)'
 ```
 
-The output has the password and username:
+The output has the connection information of the user, with keys prefixed by `SERVICEUSER_`:
 
 ```{ .json .no-copy }
 {
-  "PASSWORD": "<secret-password>",
-  "USERNAME": "pg-service-user"
+  "SERVICEUSER_ACCESS_CERT": "",
+  "SERVICEUSER_ACCESS_KEY": "",
+  "SERVICEUSER_CA_CERT": "<secret-ca-cert>",
+  "SERVICEUSER_HOST": "pg-sample-your-project.aivencloud.com",
+  "SERVICEUSER_PASSWORD": "<secret-password>",
+  "SERVICEUSER_PORT": "13039",
+  "SERVICEUSER_USERNAME": "pg-service-user"
 }
 ```
 
-You can now connect to the PostgreSQL instance using the credentials generated above, and the host information from
-the `pg-connection` Secret.
+You can now connect to the PostgreSQL instance using the credentials generated above.
 
 ## Create a PostgreSQL connection pool
 
@@ -274,6 +290,12 @@ spec:
   poolMode: transaction
 ```
 
+Apply the file with:
+
+```shell
+kubectl apply -f pg-connection-pool.yaml
+```
+
 The `ConnectionPool` generates a Secret with the connection info using the name from the `connInfoSecretTarget.Name`
 field:
 
@@ -299,7 +321,7 @@ The output is similar to the following:
 
 Read-only replicas can be used to reduce the load on the primary service by making read-only queries against the replica service.
 
-To create a read-only replica for a PostgreSQL service, you create a second PostgreSQL service and use [serviceIntegrations](https://aiven.github.io/aiven-operator/api-reference/postgresql.html#spec.serviceIntegrations) to replicate data from your primary service.
+To create a read-only replica for a PostgreSQL service, you create a second PostgreSQL service and use [serviceIntegrations](../resources/postgresql.md#spec.serviceIntegrations) to replicate data from your primary service.
 
 The example that follows creates a primary service and a read-only replica.
 
@@ -390,7 +412,7 @@ NAME                  PROJECT             REGION                PLAN        STAT
 primary-pg-service   PROJECT_NAME  google-europe-west1   startup-4   RUNNING
 ```
 
-The resource can be in the `BUILDING` state for a few minutes. After the state of the primary service changes to `RUNNING`, the read-only replica is created. You can check the status of the replica using the same command with the name of the replica:
+The resource can be in the `REBUILDING` state for a few minutes. After the state of the primary service changes to `RUNNING`, the read-only replica is created. You can check the status of the replica using the same command with the name of the replica:
 
 ```shell
 kubectl get postgresqls.aiven.io read-replica-pg

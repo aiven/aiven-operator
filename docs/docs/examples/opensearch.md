@@ -164,13 +164,13 @@ The output is similar to the following:
 
 ```{ .json .no-copy }
 {
-  "ACCESS_CERT": "<secret>",
-  "ACCESS_KEY": "<secret>",
-  "CA_CERT": "<secret>",
-  "HOST": "os-sample-your-project.aivencloud.com",
-  "PASSWORD": "<secret>",
-  "PORT": "14609",
-  "USERNAME": "os-service-user"
+  "SERVICEUSER_ACCESS_CERT": "<secret>",
+  "SERVICEUSER_ACCESS_KEY": "<secret>",
+  "SERVICEUSER_CA_CERT": "<secret>",
+  "SERVICEUSER_HOST": "os-sample-your-project.aivencloud.com",
+  "SERVICEUSER_PASSWORD": "<secret>",
+  "SERVICEUSER_PORT": "14609",
+  "SERVICEUSER_USERNAME": "os-service-user"
 }
 ```
 
