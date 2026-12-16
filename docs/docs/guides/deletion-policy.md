@@ -33,3 +33,10 @@ kubectl delete postgresql my-database -n my-namespace
 ```
 
 The Kubernetes resource is deleted, but the Aiven service remains intact and continues running.
+
+!!! note "Validating webhooks still apply"
+    The deletion policy does not bypass the validating webhooks. With webhooks enabled, `kubectl delete` is rejected for a service with `terminationProtection: true`, and for a `Project` without `accountId` that has an open balance, even under `Orphan`. Set `terminationProtection: false` (or clear the balance) first.
+
+## Termination protection set in the Console
+
+Only `spec.terminationProtection` blocks deletion in Kubernetes. If protection was enabled only in the Aiven Console and the spec leaves it unset, deleting the Kubernetes resource switches it off at Aiven and deletes the service. Set `terminationProtection: true` in the spec, or use `Orphan`, to keep the service.

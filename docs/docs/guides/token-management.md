@@ -126,13 +126,14 @@ The operator requires specific RBAC permissions to read authentication tokens fr
 
 ### Operator Permissions
 
-The operator runs with a `ClusterRole` that includes these secret permissions:
+The operator runs with a `ClusterRole` that includes these secret permissions. It is named
+`aiven-operator-manager-role` in the kubectl bundle and `<release fullname>-role` in the Helm chart:
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: manager-role
+  name: aiven-operator-manager-role
 rules:
   - apiGroups:
       - ""
@@ -151,8 +152,9 @@ rules:
 ### Permission Scope
 
 **Centralized Tokens:**
-- Operator needs `secrets/get` permission in **its own namespace** only
-- Token secret must be in the same namespace as the operator deployment
+- The token is injected into the operator pod as the `DEFAULT_AIVEN_TOKEN` environment variable through a
+  `secretKeyRef`, so the operator reads no Secret for it and needs no `secrets/get` permission for it
+- Token secret must be in the same namespace as the operator deployment, and is read once at pod start
 
 **Per-Resource Tokens:**
 - Operator needs `secrets/get` permission **cluster-wide** (all namespaces)

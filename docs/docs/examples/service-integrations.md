@@ -27,16 +27,16 @@ First, let's create a Kafka service and a topic.
 apiVersion: aiven.io/v1alpha1
 kind: Kafka
 metadata:
-  name: kafka-sample
+  name: kafka-logs-sample
 spec:
   # gets the authentication token from the `aiven-token` Secret
   authSecretRef:
     name: aiven-token
     key: token
 
-  # outputs the Kafka connection on the `kafka-connection` Secret
+  # outputs the Kafka connection on the `kafka-integration-auth` Secret
   connInfoSecretTarget:
-    name: kafka-auth
+    name: kafka-integration-auth
 
   # add your Project name here
   project: PROJECT_NAME
@@ -52,7 +52,7 @@ spec:
 
   # specific Kafka configuration
   userConfig:
-    kafka_version: "2.7"
+    kafka_version: "4.0"
 
 ---
 apiVersion: aiven.io/v1alpha1
@@ -65,7 +65,7 @@ spec:
     key: token
 
   project: PROJECT_NAME
-  serviceName: kafka-sample
+  serviceName: kafka-logs-sample
 
   # here we can specify how many partitions the topic should have
   partitions: 3
@@ -87,6 +87,7 @@ kubectl apply -f kafka-sample-topic.yaml
 following YAML:
 
 ```yaml
+---
 apiVersion: aiven.io/v1alpha1
 kind: ServiceIntegration
 metadata:
@@ -102,10 +103,10 @@ spec:
   # indicates the type of the integration
   integrationType: kafka_logs
 
-  # we will send the logs to the same kafka-sample instance
+  # we will send the logs to the same kafka-logs-sample instance
   # the source and destination are the same
-  sourceServiceName: kafka-sample
-  destinationServiceName: kafka-sample
+  sourceServiceName: kafka-logs-sample
+  destinationServiceName: kafka-logs-sample
 
   # the topic name we will send to
   kafkaLogs:
@@ -128,7 +129,7 @@ The output is similar to the following:
 
 ```{ .shell .no-copy }
 NAME                             PROJECT        TYPE         SOURCE SERVICE NAME   DESTINATION SERVICE NAME   SOURCE ENDPOINT ID   DESTINATION ENDPOINT ID
-service-integration-kafka-logs   your-project   kafka_logs   kafka-sample          kafka-sample
+service-integration-kafka-logs   your-project   kafka_logs   kafka-logs-sample     kafka-logs-sample
 ```
 
 Your Kafka service logs are now being streamed to the `logs` Kafka topic.

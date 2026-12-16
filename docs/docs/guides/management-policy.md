@@ -16,6 +16,8 @@ On every poll the operator compares these fields with the live service and resto
 - `terminationProtection`, `powered`, `disk_space`
 - `tags`, `technicalEmails`
 
+`Clickhouse` does not compare `plan`. `userConfig` is not compared for any kind: a change made to it outside Kubernetes is not detected or reported, but an update triggered by another field or a spec change sends the spec `userConfig` again.
+
 A field left out of the spec is not compared, so the value set at Aiven stays. The exception is `powered`, which defaults to `true`: a service powered off outside Kubernetes is powered on again. Set `tags: {}` or `technicalEmails: []` to clear them. A service deleted at Aiven is recreated from the spec, unless `powered` is `false`: the resource then reports an error until `powered` is set to `true`.
 
 ## Using the Management Policy

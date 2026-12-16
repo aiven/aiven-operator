@@ -12,8 +12,8 @@ The reconciler lives in `controllers/reconciler.go` and works with resources tha
 - `newSecret` - helper that builds a connection Secret from `SecretDetails`
 
 On each reconcile it:
-- resolves tokens and Kubernetes references
-- ensures finalizers and deletion policy are respected
+- on deletion, honors the deletion policy: `Orphan` skips the remote delete and builds no client
+- otherwise resolves Kubernetes references, ensures the finalizer and builds the Aiven client
 - calls the controller to `Observe`, then `Create` or `Update` if needed
 - publishes connection details to Secrets when provided
 - sets status conditions and emits Kubernetes events
@@ -22,12 +22,21 @@ On each reconcile it:
 ```mermaid
 flowchart TD
   A[Reconcile] --> B[Get object]
-  B --> C[Resolve refs and build client]
-  C --> D{Marked for deletion}
-  D -->|yes| F[Finalize and remove finalizer]
-  D -->|no| E[Ensure instance finalizer]
+  B --> D{Marked for deletion}
+  D -->|yes| D1{deletion-policy}
+  D1 -->|Orphan| F0[Skip remote delete]
+  D1 -->|absent| F1[Build client and delete at Aiven]
+  D1 -->|other value| F2[Error condition, keep finalizer]
+  F1 --> F3{Delete result}
+  F3 -->|Delete returned success or skipped| F[Remove finalizer]
+  F3 -->|invalid token and no running annotation| F
+  F3 -->|in progress or other error| F4[Keep finalizer and retry]
+  F0 --> F
+  D -->|no| C[Resolve refs]
+  C --> E[Ensure instance finalizer]
+  E --> C1[Build client]
 
-  E --> G[Observe]
+  C1 --> G[Observe]
   G --> H{Observe result}
   H -->|error| H1[Handle observe error and set conditions]
   H -->|preconditions not met| H2[Requeue after short delay]

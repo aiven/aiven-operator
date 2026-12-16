@@ -11,6 +11,10 @@ Depending on your installation, you can uninstall the Aiven Operator using Helm 
 !!! danger
 
     Uninstalling the Aiven Operator for Kubernetes can remove the resources created in Aiven, which can result in data loss.
+    Removing the CRDs deletes every custom resource of those kinds, and while the operator is still running it
+    deletes the matching Aiven resources too. To keep them, set the
+    [`controllers.aiven.io/deletion-policy: Orphan` annotation](../guides/deletion-policy.md) on each resource
+    before uninstalling. Validating webhooks still block deleting a resource with `terminationProtection: true`.
 
 ## Uninstall with Helm
 
@@ -78,5 +82,9 @@ If there is a Secret with this finalizer blocking deletion of a namespace, you c
 To remove a finalizer, run:
 
 ```shell
-kubectl patch secret <offending-secret> -p '{"metadata":{"finalizers":null}}' --type=merge
+kubectl get secret <offending-secret> -o json \
+  | jq '.metadata.finalizers -= ["finalizers.aiven.io/needed-to-delete-services"]' \
+  | kubectl replace -f -
 ```
+
+This removes only the operator's finalizer and keeps any others on the Secret.

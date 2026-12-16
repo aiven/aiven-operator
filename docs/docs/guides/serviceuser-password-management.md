@@ -32,6 +32,6 @@ spec:
     passwordKey: PASSWORD
 ```
 
-The source secret is the source of truth. On every reconcile the operator reads it and pushes the value to Aiven. **Direct password changes in the database will be reverted on the next reconcile cycle.**
+The source secret is the source of truth. The operator pushes its value to Aiven on create and whenever it updates the user (a spec change, a source secret change, or drift in other user settings), not on every poll. After a password reset in the Aiven Console, if Aiven returns the new password, it is published to the connection secret and not reverted until the next update pushes the source value again. If Aiven returns an empty password, the operator restores the source value in the reconcile that observes it.
 
 To rotate the password, update the source secret. The operator watches it and reconciles automatically.

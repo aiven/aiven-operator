@@ -8,12 +8,14 @@ weight: 80
 
 Use the following checks to help you troubleshoot the Aiven Operator for Kubernetes.
 
+Replace `<operator-namespace>` with the namespace the operator is installed in (`aiven-operator-system` for a `kubectl` install).
+
 ### Check the Pods
 
 Verify that all the operator Pods are `READY`, and the `STATUS` is `Running`.
 
 ```shell
-kubectl get pod -n aiven-operator-system
+kubectl get pod -n <operator-namespace>
 ```
 
 The output is similar to the following:
@@ -44,13 +46,13 @@ cert-manager-webhook-6bdffc7c9d-47w6z      1/1     Running   0          76s
 Use the following command to visualize all the logs from the operator.
 
 ```shell
-kubectl logs -n aiven-operator-system -l control-plane=controller-manager
+kubectl logs -n <operator-namespace> -l control-plane=controller-manager
 ```
 
 ### Verify the operator version
 
 ```shell
-kubectl get pod -n aiven-operator-system -l control-plane=controller-manager -o jsonpath="{.items[0].spec.containers[0].image}"
+kubectl get pod -n <operator-namespace> -l control-plane=controller-manager -o jsonpath="{.items[0].spec.containers[0].image}"
 ```
 
 ## Known issues and limitations
@@ -67,6 +69,8 @@ The following event appears on the operator Pod:
 ```{ .shell .no-copy }
 MountVolume.SetUp failed for volume "cert" : secret "webhook-server-cert" not found
 ```
+
+The volume is named `cert` in a `kubectl` install and `webhook-server-cert` in a Helm install; the Secret name is the same.
 
 #### Impact
 
@@ -91,30 +95,22 @@ cert-manager-webhook-6bdffc7c9d-47w6z      1/1     Running   0          76s
 
 ## Resource Reconciliation Behavior
 
-The Aiven Operator is designed to stop reconciling resources once they reach a ready state. This behavior is different from some other Kubernetes operators and can cause confusion.
+The Aiven Operator keeps reconciling a resource after it is ready. It polls Aiven every `pollInterval` (see the operator's `--poll-interval` flag and the Helm `pollInterval` value) and compares the live state with the spec.
 
-### When Reconciliation Stops
+### Changes made outside Kubernetes
 
-The operator stops reconciling a resource when **both** of the following conditions are met:
+For service resources, the fields listed in the [management policy guide](guides/management-policy.md) are restored to the spec value on the next poll, and a service deleted in the Aiven Console is recreated from the spec, unless `powered` is `false`.
 
-1. **Latest generation processed** - The operator has processed the latest changes from the Kubernetes resource specification
-2. **Resource is running** - The resource has been successfully created in Aiven and is in a running state
+To stop the operator from correcting a service, set the `controllers.aiven.io/management-policy: CreateOnly` annotation.
 
-You can check if a resource is in this "ready" state by looking for these annotations:
+You can check whether a resource has been processed by looking at its annotations:
 
 ```shell
 kubectl describe <resource-type> <resource-name> -n <namespace>
 ```
 
-Look for these annotations:
-- `controllers.aiven.io/instance-is-running`: Indicates the resource is running in Aiven
-- `controllers.aiven.io/generation-was-processed`: Indicates the latest spec changes have been processed
-
-### Common Misconception
-
-**Expected behavior**: "If I manually delete a resource from the Aiven console, the operator should recreate it automatically."
-
-**Actual behavior**: Once a resource/secret is ready, the operator stops continuous reconciliation. Manual changes in the Aiven console will **not** trigger automatic recreation.
+- `controllers.aiven.io/instance-is-running`: the resource is running in Aiven
+- `controllers.aiven.io/generation-was-processed`: the latest spec changes have been processed
 
 ### ServiceUser or ServiceUserRotation has no connection secret or the secret has the wrong host
 

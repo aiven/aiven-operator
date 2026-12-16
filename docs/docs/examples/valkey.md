@@ -106,11 +106,11 @@ Type:  Opaque
 
 Data
 ====
-SSL:       8 bytes
-USER:      7 bytes
-HOST:      60 bytes
-PASSWORD:  24 bytes
-PORT:      5 bytes
+VALKEY_SSL:       8 bytes
+VALKEY_USER:      7 bytes
+VALKEY_HOST:      60 bytes
+VALKEY_PASSWORD:  24 bytes
+VALKEY_PORT:      5 bytes
 ```
 
 You can use [jq](https://github.com/jqlang/jq) to quickly decode the Secret:
@@ -123,10 +123,10 @@ The output is similar to the following:
 
 ```{ .shell .no-copy }
 {
-  "HOST": "valkey-sample-your-project.aivencloud.com",
-  "PASSWORD": "<secret-password>",
-  "PORT": "14610",
-  "SSL": "required",
-  "USER": "default"
+  "VALKEY_HOST": "valkey-sample-your-project.aivencloud.com",
+  "VALKEY_PASSWORD": "<secret-password>",
+  "VALKEY_PORT": "14610",
+  "VALKEY_SSL": "required",
+  "VALKEY_USER": "default"
 }
 ```

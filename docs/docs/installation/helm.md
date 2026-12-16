@@ -83,6 +83,10 @@ Refer to the [values.yaml file](https://github.com/aiven/aiven-charts/blob/main/
 
 ### Restrict operator access to specific namespaces
 
+Set the `watchedNamespaces` value to a list of namespaces. When empty (the default), the operator watches all namespaces.
+A nonempty list is the full set: add the operator's own namespace to it if you keep resources there.
+Set `clusterRole.create` to `false` to skip creating the `ClusterRole` and its bindings, for example when an administrator installs them.
+
 You can configure the operator to monitor resources within specific namespaces.
 If the `ClusterRole` is enabled, it's bound to the operator's `ServiceAccount` within each watched namespace using a `RoleBinding`.
 This setup grants the operator the permissions specified in the `ClusterRole`, but only within the context of the specific namespaces where the `RoleBinding` is created.
@@ -104,7 +108,8 @@ The accepted range is `10m` to `60m`. A value outside it is rejected at startup.
 
 By default the operator runs a controller for every kind it supports, which requires every CRD to
 be installed. Set the `controllers` value to run only the ones you use. Kinds left out get no
-controller and no watch, so their CRDs need not be installed.
+controller and no watch, so their CRDs need not be installed. The value does not trim the CRDs chart or the
+webhooks: all CRDs and webhook configurations are still installed.
 
 | value                 | meaning                 |
 | --------------------- | ----------------------- |

@@ -10,10 +10,9 @@ The controller supports two ways to manage ClickHouse user passwords, driven by 
 
 In external mode, the password comes from a Kubernetes Secret and is treated as the source of truth.
 
-The controller reads the password from `spec.connInfoSecretSource`:
+The controller reads the password from `spec.connInfoSecretSource`, a Secret in the ClickhouseUser namespace:
 - `name` - name of the source Secret
 - `passwordKey` - key in `data` with the password
-- `namespace` - optional; defaults to the ClickhouseUser namespace
 
 On create the password from the source Secret is sent to Aiven when creating the ClickHouse user, and the same password is written into the connection Secret configured by `spec.connInfoSecretTarget`. If the create call doesn't return a password (the field is optional in the API), the controller issues a password reset with the password from the source Secret and uses the returned value when publishing the connection Secret.
 
@@ -65,7 +64,7 @@ The controller creates or updates the connection Secret using Kubernetes control
 - If it's owned by a different controller or resource, the controller:
   - emits a `Warning` event with reason `CannotPublishConnectionDetails`;
   - sets an `Error` condition with reason `ConnInfoSecret` on the ClickhouseUser;
-  - leaves the remote ClickHouse user unchanged.
+  - does not undo remote writes: ownership is checked when the Secret is published, so a user create or password reset that already succeeded at Aiven stays in place.
 
 This makes ownership conflicts visible without silently adopting existing Secrets.
 
