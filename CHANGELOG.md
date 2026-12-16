@@ -4,6 +4,9 @@
 
 - Fix `ConnectionPool` waiting forever for its database on PostgreSQL services with many databases,
   where the service response does not list every database
+- Uninstalling the `aiven-operator-crds` Helm chart, or upgrading it to a version without a kind, now keeps the
+  CRDs, so your resources and the Aiven resources they manage stay. Upgrade the chart to this version
+  first: older versions still delete them. To remove the CRDs, delete them with `kubectl delete crd`
 - `Grafana`, `Valkey`, `Flink`, `OpenSearch`, `Clickhouse`, `KafkaConnect`, `MySQL`, `Kafka` and `PostgreSQL` no longer take over an existing Aiven
   service of another type with the same name. The resource reports an `Error` condition naming both types and retries until
   the name is free, and deleting it leaves that service at Aiven untouched

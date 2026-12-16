@@ -159,19 +159,19 @@ to select tests. Run `make test-tag tag=grafana` for the Grafana group, or
 Setup the test environment:
 
 ```shell
-make e2e-setup-kind
+task kind:setup
 ```
 
 The e2e tests are configured to run against a project called `aiven-ci-kubernetes-operator`. To run the test against
 
 ```shell
-make test-e2e-preinstalled
+task test:e2e
 ```
 
 To remove the kind cluster, simply execute the following command:
 
 ```shell
-kind delete cluster
+task kind:delete
 ```
 
 ## Resource generation
