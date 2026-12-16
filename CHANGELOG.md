@@ -14,9 +14,7 @@
   no longer exists no longer stops the others from being revoked
 - An update that fails with "not found" from Aiven (for example, a `ClickhouseUser` whose service is gone)
   now reports a Warning event and an `Error` condition and retries with backoff, instead of retrying every
-  10 seconds with no warning. "Not found" that only means Aiven has not caught up yet (for example, a
-  `KafkaConnector` edit right after its service starts) still retries every 10 seconds, now with a
-  `PreconditionsNotMet` event. A resource deleted at Aiven is still recreated on the next reconcile
+  10 seconds with no warning.
 - Add `Grafana` field `userConfig.auth_azuread.org_mapping`, type `array`: Map Azure AD groups to Grafana
   organizations and roles
 - Add `Grafana` field `userConfig.auth_azuread.skip_org_role_sync`, type `boolean`: Stop automatically
