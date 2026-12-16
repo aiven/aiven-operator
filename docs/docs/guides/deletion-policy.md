@@ -37,6 +37,18 @@ The Kubernetes resource is deleted, but the Aiven service remains intact and con
 !!! note "Validating webhooks still apply"
     The deletion policy does not bypass the validating webhooks. With webhooks enabled, `kubectl delete` is rejected for a service with `terminationProtection: true`, and for a `Project` without `accountId` that has an open balance, even under `Orphan`. Set `terminationProtection: false` (or clear the balance) first.
 
+## Connection Secret
+
+`Orphan` keeps only the Aiven resource. The connection Secret is owned by the Kubernetes resource, so Kubernetes deletes it along with that resource, and workloads that read it lose the credentials. Re-creating the resource adopts the Aiven service and publishes the Secret again.
+
+To keep the Secret as well, delete the resource with orphan propagation, so Kubernetes removes the owner reference instead of deleting the Secret:
+
+```bash
+kubectl delete postgresql my-database -n my-namespace --cascade=orphan
+```
+
+With Argo CD, which prunes with foreground propagation by default, add `PrunePropagationPolicy=orphan` to the Application's `syncPolicy.syncOptions`.
+
 ## Termination protection set in the Console
 
 Only `spec.terminationProtection` blocks deletion in Kubernetes. If protection was enabled only in the Aiven Console and the spec leaves it unset, deleting the Kubernetes resource switches it off at Aiven and deletes the service. Set `terminationProtection: true` in the spec, or use `Orphan`, to keep the service.
