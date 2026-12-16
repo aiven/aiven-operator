@@ -28,7 +28,7 @@ flowchart TD
   D1 -->|absent| F1[Build client and delete at Aiven]
   D1 -->|other value| F2[Error condition, keep finalizer]
   F1 --> F3{Delete result}
-  F3 -->|done, skipped, or invalid token before running| F[Remove finalizer]
+  F3 -->|Delete returned success, skipped, or invalid token and no running annotation| F[Remove finalizer]
   F3 -->|in progress or other error| F4[Keep finalizer and retry]
   F0 --> F
   D -->|no| C[Resolve refs]
