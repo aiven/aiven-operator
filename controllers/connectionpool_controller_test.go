@@ -116,9 +116,79 @@ func TestConnectionPoolReconciler(t *testing.T) {
 		avn.EXPECT().
 			ServiceGet(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName, mock.Anything).
 			Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning}, nil).Once()
+		avn.EXPECT().
+			ServiceDatabaseList(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName).
+			Return(&service.ServiceDatabaseListOut{}, nil).Once()
 
 		_, res := runScenario(t, cp, avn)
 		require.Equal(t, ctrlruntime.Result{RequeueAfter: requeueTimeout}, res)
+	})
+
+	t.Run("Creates connection pool when the database is missing from the service's list but on a later page", func(t *testing.T) {
+		cp := newObjectFromYAML[v1alpha1.ConnectionPool](t, yamlConnectionPool)
+		cp.Generation = 1
+
+		pool := service.ConnectionPoolOut{
+			PoolName:      cp.Name,
+			Database:      cp.Spec.DatabaseName,
+			PoolMode:      service.PoolModeType(cp.Spec.PoolMode),
+			PoolSize:      cp.Spec.PoolSize,
+			ConnectionUri: "postgres://avnadmin:svc-pass@pg.example.com:24655/test-db?sslmode=require",
+		}
+		withoutDB := func(out *service.ServiceGetOut) *service.ServiceGetOut {
+			out.Databases = []string{"other-db"}
+			return out
+		}
+
+		avn := avngen.NewMockClient(t)
+		avn.EXPECT().
+			ServiceGet(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName, mock.Anything).
+			Return(withoutDB(serviceGetOut(cp)), nil).Once()
+		avn.EXPECT().
+			ServiceDatabaseList(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName).
+			Return(&service.ServiceDatabaseListOut{
+				Databases: []service.DatabaseOut{{DatabaseName: "other-db"}},
+				Next:      new("cursor-1"),
+			}, nil).Once()
+		avn.EXPECT().
+			ServiceDatabaseList(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName, [][2]string{service.ServiceDatabaseListAfter("cursor-1")}).
+			Return(&service.ServiceDatabaseListOut{
+				Databases: []service.DatabaseOut{{DatabaseName: cp.Spec.DatabaseName}},
+			}, nil).Once()
+		avn.EXPECT().
+			ServicePGBouncerCreate(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName, mock.MatchedBy(func(in *postgresql.ServicePGBouncerCreateIn) bool {
+				return in.PoolName == cp.Name && in.Database == cp.Spec.DatabaseName
+			})).
+			Return(nil).Once()
+		avn.EXPECT().
+			ServiceGet(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName, mock.Anything).
+			Return(withoutDB(serviceGetOut(cp, pool)), nil).Once()
+		avn.EXPECT().
+			ProjectKmsGetCA(mock.Anything, cp.Spec.Project).Return("ca-cert", nil).Once()
+
+		r, res := runScenario(t, cp, avn)
+		require.Equal(t, ctrlruntime.Result{RequeueAfter: testPollInterval}, res)
+
+		got := &v1alpha1.ConnectionPool{}
+		require.NoError(t, r.Get(t.Context(), types.NamespacedName{Name: cp.Name, Namespace: cp.Namespace}, got))
+		require.Equal(t, "true", got.Annotations[instanceIsRunningAnnotation])
+	})
+
+	t.Run("Returns error when the database list call fails", func(t *testing.T) {
+		cp := newObjectFromYAML[v1alpha1.ConnectionPool](t, yamlConnectionPool)
+		cp.Generation = 1
+
+		listErr := newAivenError(400, "bad request")
+		avn := avngen.NewMockClient(t)
+		avn.EXPECT().
+			ServiceGet(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName, mock.Anything).
+			Return(&service.ServiceGetOut{State: service.ServiceStateTypeRunning}, nil).Once()
+		avn.EXPECT().
+			ServiceDatabaseList(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName).
+			Return(nil, listErr).Once()
+
+		_, _, err := runScenarioErr(t, cp, avn)
+		require.ErrorIs(t, err, listErr)
 	})
 
 	t.Run("Creates connection pool and publishes secret", func(t *testing.T) {
