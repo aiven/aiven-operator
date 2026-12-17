@@ -114,6 +114,7 @@ func TestServiceUserRotationReconciler(t *testing.T) {
 				require.True(t, metav1.IsControlledBy(pending, s.rotation))
 				return &service.ServiceUserCredentialsModifyOut{Users: users}, nil
 			}).Once()
+		s.expectServiceUsers(users)
 		s.expectCA()
 		publications := 0
 		s.r.Client = interceptor.NewClient(s.client, interceptor.Funcs{
@@ -873,9 +874,12 @@ func TestServiceUserRotationReconciler(t *testing.T) {
 		users[0].Password = ""
 		users[0].AccessCert = new("issued-certificate")
 		users[0].AccessKey = new("issued-key")
+		redacted := slices.Clone(users)
+		redacted[0].AccessKey = new("<redacted>")
 		s.api.EXPECT().
 			ServiceUserCredentialsModify(mock.Anything, s.rotation.Spec.Project, s.rotation.Spec.ServiceName, users[0].Username, rotationPasswordRequest("generated-1")).
-			Return(&service.ServiceUserCredentialsModifyOut{Users: users}, nil).Once()
+			Return(&service.ServiceUserCredentialsModifyOut{Users: redacted}, nil).Once()
+		s.expectServiceUsers(users)
 		s.expectCA()
 
 		_, err := s.reconcile(t)
@@ -917,6 +921,7 @@ func TestServiceUserRotationReconciler(t *testing.T) {
 		s.api.EXPECT().
 			ServiceUserCredentialsModify(mock.Anything, s.rotation.Spec.Project, s.rotation.Spec.ServiceName, username, rotationPasswordRequest("generated-1")).
 			Return(&service.ServiceUserCredentialsModifyOut{Users: slices.Clone(s.service.Users[1:])}, nil).Once()
+		s.expectServiceUsers(s.service.Users[1:])
 		s.expectCA()
 
 		res, err := s.reconcile(t)
@@ -957,6 +962,7 @@ func TestServiceUserRotationReconciler(t *testing.T) {
 			s.api.EXPECT().
 				ServiceUserCredentialsModify(mock.Anything, s.rotation.Spec.Project, s.rotation.Spec.ServiceName, username, rotationPasswordRequest("generated-1")).
 				Return(&service.ServiceUserCredentialsModifyOut{Users: users}, nil).Once()
+			s.expectServiceUsers(users)
 			s.expectCA()
 
 			res, err := s.reconcile(t)
@@ -1455,6 +1461,7 @@ func TestServiceUserRotationReconciler(t *testing.T) {
 				}, s.secret(t).Data)
 				return &service.ServiceUserCredentialsModifyOut{Users: slices.Clone(s.service.Users)}, nil
 			}).Once()
+		s.expectService()
 		s.expectCA()
 
 		res, err = s.reconcile(t)
@@ -1830,8 +1837,12 @@ func (s *rotationScenario) configure(t *testing.T, edit func(*v1alpha1.ServiceUs
 }
 
 func (s *rotationScenario) expectService() {
+	s.expectServiceUsers(s.service.Users)
+}
+
+func (s *rotationScenario) expectServiceUsers(users []service.UserOut) {
 	observed := *s.service
-	observed.Users = slices.Clone(s.service.Users)
+	observed.Users = slices.Clone(users)
 	observed.Components = slices.Clone(s.service.Components)
 	s.api.EXPECT().
 		ServiceGet(mock.Anything, s.rotation.Spec.Project, s.rotation.Spec.ServiceName, [][2]string{service.ServiceGetIncludeSecrets(true)}).
@@ -1853,6 +1864,7 @@ func (s *rotationScenario) expectReset(username, password string) {
 	s.api.EXPECT().
 		ServiceUserCredentialsModify(mock.Anything, s.rotation.Spec.Project, s.rotation.Spec.ServiceName, username, rotationPasswordRequest(password)).
 		Return(&service.ServiceUserCredentialsModifyOut{Users: slices.Clone(s.service.Users)}, nil).Once()
+	s.expectService()
 }
 
 func (s *rotationScenario) publishInitial(t *testing.T) {

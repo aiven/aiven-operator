@@ -237,14 +237,18 @@ func (r *ServiceUserRotationReconciler) reconcileCredentials(ctx context.Context
 			return fmt.Errorf("saving pending rotation: %w", err)
 		}
 
-		result, err := cl.ServiceUserCredentialsModify(ctx, cr.Spec.Project, cr.Spec.ServiceName, string(secret.Data[serviceUserRotationDesiredUsernameKey]), &service.ServiceUserCredentialsModifyIn{
+		_, err := cl.ServiceUserCredentialsModify(ctx, cr.Spec.Project, cr.Spec.ServiceName, string(secret.Data[serviceUserRotationDesiredUsernameKey]), &service.ServiceUserCredentialsModifyIn{
 			NewPassword: new(string(secret.Data[serviceUserRotationDesiredPasswordKey])),
 			Operation:   service.ServiceUserCredentialsModifyOperationTypeResetCredentials,
 		})
 		if err != nil {
 			return fmt.Errorf("modifying credentials for service user %q: %w", string(secret.Data[serviceUserRotationDesiredUsernameKey]), err)
 		}
-		svc.Users = result.Users
+		// The reset response redacts user secrets, so read them again.
+		svc, err = cl.ServiceGet(ctx, cr.Spec.Project, cr.Spec.ServiceName, service.ServiceGetIncludeSecrets(true))
+		if err != nil {
+			return fmt.Errorf("getting service after resetting credentials: %w", err)
+		}
 		secret.Data[getSecretPrefix(cr)+"USERNAME"] = secret.Data[serviceUserRotationDesiredUsernameKey]
 		secret.Data[getSecretPrefix(cr)+"PASSWORD"] = secret.Data[serviceUserRotationDesiredPasswordKey]
 		if err := refreshRotationSecret(cr, secret, svc, component, caCert); err != nil {

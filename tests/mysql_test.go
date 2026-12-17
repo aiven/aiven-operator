@@ -156,7 +156,7 @@ func TestMySQL(t *testing.T) {
 	waitForCredentials := func(t *testing.T, user *v1alpha1.ServiceUser, authentication service.AuthenticationType, password string) {
 		t.Helper()
 		require.EventuallyWithT(t, func(collect *assert.CollectT) {
-			userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, name, user.GetUsername())
+			userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, name, user.GetUsername(), service.ServiceUserGetIncludeSecrets(true))
 			require.NoError(collect, err)
 			assert.Equal(collect, authentication, userAvn.Authentication)
 			assert.Equal(collect, password, userAvn.Password)
@@ -173,7 +173,7 @@ func TestMySQL(t *testing.T) {
 		require.NoError(t, s.ApplyObjects(user))
 		require.NoError(t, s.GetRunning(user, user.Name))
 
-		userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, name, user.GetUsername())
+		userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, name, user.GetUsername(), service.ServiceUserGetIncludeSecrets(true))
 		require.NoError(t, err)
 		assert.Equal(t, service.AuthenticationTypeMysqlNativePassword, userAvn.Authentication)
 		require.NotEmpty(t, userAvn.Password)
@@ -218,7 +218,6 @@ func TestMySQL(t *testing.T) {
 		idx := slices.IndexFunc(changed.Users, func(u service.UserOut) bool { return u.Username == user.GetUsername() })
 		require.NotEqual(t, -1, idx)
 		require.Equal(t, service.AuthenticationTypeCachingSha2Password, changed.Users[idx].Authentication)
-		require.Equal(t, password, changed.Users[idx].Password)
 
 		// Leave the CR untouched so the operator has to discover the drift.
 		waitForCredentials(t, user, service.AuthenticationTypeMysqlNativePassword, password)
@@ -248,7 +247,6 @@ func TestMySQL(t *testing.T) {
 		idx := slices.IndexFunc(changed.Users, func(u service.UserOut) bool { return u.Username == user.GetUsername() })
 		require.NotEqual(t, -1, idx)
 		require.Equal(t, service.AuthenticationTypeCachingSha2Password, changed.Users[idx].Authentication)
-		require.Equal(t, externalPassword, changed.Users[idx].Password)
 
 		waitForCredentials(t, user, service.AuthenticationTypeMysqlNativePassword, sourcePassword)
 	})

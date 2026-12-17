@@ -115,7 +115,7 @@ func testServiceUserValkeyAccessControl(
 
 	// THEN
 	require.Eventually(t, func() bool {
-		userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName)
+		userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName, service.ServiceUserGetIncludeSecrets(true))
 		if err != nil {
 			return false
 		}
@@ -124,7 +124,7 @@ func testServiceUserValkeyAccessControl(
 			serviceUserValkeyAccessControlEquals(userAvn.AccessControl, initialAccessControl)
 	}, 3*time.Minute, 10*time.Second, "ServiceUser should be created with managed Valkey ACL and custom password")
 
-	userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName)
+	userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName, service.ServiceUserGetIncludeSecrets(true))
 	require.NoError(t, err)
 	assert.Equal(t, userName, userAvn.Username)
 	assert.Equal(t, initialPassword, userAvn.Password)
@@ -158,7 +158,7 @@ func testServiceUserValkeyAccessControl(
 	require.NoError(t, s.GetRunning(updatedUser, userName))
 
 	require.Eventually(t, func() bool {
-		userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName)
+		userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName, service.ServiceUserGetIncludeSecrets(true))
 		if err != nil {
 			return false
 		}
@@ -173,7 +173,7 @@ func testServiceUserValkeyAccessControl(
 			string(secret.Data["SERVICEUSER_PASSWORD"]) == updatedPassword
 	}, 3*time.Minute, 10*time.Second, "ServiceUser should reconcile Valkey ACL and password changes together")
 
-	updatedUserAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName)
+	updatedUserAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName, service.ServiceUserGetIncludeSecrets(true))
 	require.NoError(t, err)
 	assert.Equal(t, updatedPassword, updatedUserAvn.Password)
 	assert.True(t, serviceUserValkeyAccessControlEquals(updatedUserAvn.AccessControl, updatedAccessControl))
