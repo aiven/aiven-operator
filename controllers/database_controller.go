@@ -46,16 +46,12 @@ func (r *DatabaseController) Observe(ctx context.Context, db *v1alpha1.Database)
 		return Observation{}, err
 	}
 
-	// The service's database list can be incomplete on large PostgreSQL services,
-	// so a miss is confirmed against the paginated list.
-	if !slices.Contains(svc.Databases, db.GetDatabaseName()) {
-		_, err := GetDatabaseByName(ctx, r.avnGen, db.Spec.Project, db.Spec.ServiceName, db.GetDatabaseName())
-		switch {
-		case isNotFound(err):
-			return Observation{ResourceExists: false}, nil
-		case err != nil:
-			return Observation{}, fmt.Errorf("describing database: %w", err)
-		}
+	exists, err := databaseExists(ctx, r.avnGen, svc, db.Spec.Project, db.Spec.ServiceName, db.GetDatabaseName())
+	if err != nil {
+		return Observation{}, fmt.Errorf("describing database: %w", err)
+	}
+	if !exists {
+		return Observation{ResourceExists: false}, nil
 	}
 
 	markInstanceRunning(db)
@@ -105,6 +101,26 @@ func (r *DatabaseController) Delete(ctx context.Context, db *v1alpha1.Database) 
 		return err
 	}
 	return nil
+}
+
+// databaseExists confirms a miss in svc.Databases, which is incomplete on large PostgreSQL services, against the paginated list.
+func databaseExists(
+	ctx context.Context,
+	avnGen avngen.Client,
+	svc *service.ServiceGetOut,
+	projectName, serviceName, dbName string,
+) (bool, error) {
+	if slices.Contains(svc.Databases, dbName) {
+		return true, nil
+	}
+	_, err := GetDatabaseByName(ctx, avnGen, projectName, serviceName, dbName)
+	switch {
+	case isNotFound(err):
+		return false, nil
+	case err != nil:
+		return false, err
+	}
+	return true, nil
 }
 
 // maxDatabaseListPages is an upper bound on the number of pages GetDatabaseByName will fetch.

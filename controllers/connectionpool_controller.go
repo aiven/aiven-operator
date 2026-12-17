@@ -6,7 +6,6 @@ import (
 	"context"
 	"fmt"
 	"net/url"
-	"slices"
 
 	avngen "github.com/aiven/go-client-codegen"
 	"github.com/aiven/go-client-codegen/handler/postgresql"
@@ -42,7 +41,11 @@ func (r *ConnectionPoolController) Observe(ctx context.Context, cp *v1alpha1.Con
 		return Observation{}, err
 	}
 
-	if !slices.Contains(svc.Databases, cp.Spec.DatabaseName) {
+	dbExists, err := databaseExists(ctx, r.avnGen, svc, cp.Spec.Project, cp.Spec.ServiceName, cp.Spec.DatabaseName)
+	if err != nil {
+		return Observation{}, fmt.Errorf("cannot get database: %w", err)
+	}
+	if !dbExists {
 		return Observation{}, fmt.Errorf("%w: database %q not found", errPreconditionNotMet, cp.Spec.DatabaseName)
 	}
 
