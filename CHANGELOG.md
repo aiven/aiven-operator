@@ -2,6 +2,8 @@
 
 ## [MAJOR.MINOR.PATCH] - YYYY-MM-DD
 
+- Uninstalling the `aiven-operator-crds` Helm chart, or upgrading it to a version without a kind, now keeps the
+  CRDs, so your resources and the Aiven resources they manage stay.
 - `Grafana`, `Valkey`, `Flink`, `OpenSearch`, `Clickhouse`, `KafkaConnect`, `MySQL`, `Kafka` and `PostgreSQL` no longer take over an existing Aiven
   service of another type with the same name. The resource reports an `Error` condition naming both types and retries until
   the name is free, and deleting it leaves that service at Aiven untouched
