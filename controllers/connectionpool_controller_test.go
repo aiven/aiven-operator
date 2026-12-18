@@ -237,7 +237,7 @@ func TestConnectionPoolReconciler(t *testing.T) {
 			Return(serviceGetOut(cp, pool), nil).Once()
 		// Observe fetches the user once and threads it through to buildSecretDetails.
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName, cp.Spec.Username).
+			ServiceUserGet(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName, cp.Spec.Username, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: poolUser, Password: "user-pass"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, cp.Spec.Project).Return("ca-cert", nil).Once()
@@ -378,7 +378,7 @@ func TestConnectionPoolReconciler(t *testing.T) {
 			Return(serviceGetOut(cp), nil).Once()
 		// The referenced service user doesn't exist yet -> soft requeue, not a hard error.
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName, cp.Spec.Username).
+			ServiceUserGet(mock.Anything, cp.Spec.Project, cp.Spec.ServiceName, cp.Spec.Username, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(nil, newAivenError(404, "user not found")).Once()
 
 		_, res := runScenario(t, cp, avn)

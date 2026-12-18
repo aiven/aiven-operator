@@ -48,7 +48,7 @@ func (r *ConnectionPoolController) Observe(ctx context.Context, cp *v1alpha1.Con
 
 	var poolUser *service.ServiceUserGetOut
 	if cp.Spec.Username != "" {
-		u, err := r.avnGen.ServiceUserGet(ctx, cp.Spec.Project, cp.Spec.ServiceName, cp.Spec.Username)
+		u, err := r.avnGen.ServiceUserGet(ctx, cp.Spec.Project, cp.Spec.ServiceName, cp.Spec.Username, service.ServiceUserGetIncludeSecrets(true))
 		if isNotFound(err) {
 			return Observation{}, fmt.Errorf("%w: service user %q not found", errPreconditionNotMet, cp.Spec.Username)
 		}
@@ -149,7 +149,7 @@ func (r *ConnectionPoolController) connectionDetails(ctx context.Context, cp *v1
 
 	var poolUser *service.ServiceUserGetOut
 	if cp.Spec.Username != "" {
-		u, err := r.avnGen.ServiceUserGet(ctx, cp.Spec.Project, cp.Spec.ServiceName, cp.Spec.Username)
+		u, err := r.avnGen.ServiceUserGet(ctx, cp.Spec.Project, cp.Spec.ServiceName, cp.Spec.Username, service.ServiceUserGetIncludeSecrets(true))
 		if err != nil {
 			return nil, fmt.Errorf("cannot get user: %w", err)
 		}

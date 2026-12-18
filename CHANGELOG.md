@@ -15,6 +15,9 @@
 - An update that fails with "not found" from Aiven (for example, a `ClickhouseUser` whose service is gone)
   now reports a Warning event and an `Error` condition and retries with backoff, instead of retrying every
   10 seconds with no warning.
+- Fix `ServiceUser`, `ConnectionPool` and `ServiceUserRotation` publishing `<redacted>` passwords and Kafka
+  access keys once Aiven stops returning service user secrets by default (from 1 March 2027). The operator
+  now asks for them explicitly, so its Aiven token needs a role that can read service user credentials
 - Add `Grafana` field `userConfig.auth_azuread.org_mapping`, type `array`: Map Azure AD groups to Grafana
   organizations and roles
 - Add `Grafana` field `userConfig.auth_azuread.skip_org_role_sync`, type `boolean`: Stop automatically

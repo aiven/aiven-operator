@@ -175,7 +175,7 @@ func (r *ServiceUserController) Update(ctx context.Context, user *v1alpha1.Servi
 
 	authentication := user.Spec.Authentication
 	if authentication != "" {
-		u, err := r.avnGen.ServiceUserGet(ctx, user.Spec.Project, user.Spec.ServiceName, user.GetUsername())
+		u, err := r.avnGen.ServiceUserGet(ctx, user.Spec.Project, user.Spec.ServiceName, user.GetUsername(), service.ServiceUserGetIncludeSecrets(true))
 		if err != nil {
 			return UpdateResult{}, fmt.Errorf("getting service user before updating authentication: %w", err)
 		}
@@ -353,7 +353,7 @@ func (r *ServiceUserController) fetchUser(
 		// returns it. Treating that 404 as "absent" pushes reconcile down the Create -> 409 path.
 		if err := retry.Do(
 			func() error {
-				u, err = r.avnGen.ServiceUserGet(ctx, user.Spec.Project, user.Spec.ServiceName, user.GetUsername())
+				u, err = r.avnGen.ServiceUserGet(ctx, user.Spec.Project, user.Spec.ServiceName, user.GetUsername(), service.ServiceUserGetIncludeSecrets(true))
 				return err
 			},
 			retry.Context(ctx),

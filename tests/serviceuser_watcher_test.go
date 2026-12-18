@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aiven/go-client-codegen/handler/service"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
@@ -42,7 +43,7 @@ func TestServiceUserSecretWatch(t *testing.T) {
 		require.NoError(t, s.GetRunning(user, userName))
 
 		// THEN
-		userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName)
+		userAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName, service.ServiceUserGetIncludeSecrets(true))
 		require.NoError(t, err)
 		assert.Equal(t, userName, userAvn.Username)
 
@@ -62,7 +63,7 @@ func TestServiceUserSecretWatch(t *testing.T) {
 
 		// wait for the ServiceUser controller to process the password change
 		require.Eventually(t, func() bool {
-			finalUserAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName)
+			finalUserAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName, service.ServiceUserGetIncludeSecrets(true))
 			if err != nil {
 				return false
 			}
@@ -70,7 +71,7 @@ func TestServiceUserSecretWatch(t *testing.T) {
 		}, 1*time.Minute, 10*time.Second, "ServiceUser should be reconciled with new password")
 
 		// verify the password actually changed in Aiven
-		finalUserAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName)
+		finalUserAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName, service.ServiceUserGetIncludeSecrets(true))
 		require.NoError(t, err)
 		assert.Equal(t, userName, finalUserAvn.Username)
 		assert.Equal(t, "updated-password-67890", finalUserAvn.Password, "password should be updated to the new value from the secret")
@@ -117,7 +118,7 @@ func TestServiceUserSecretWatch(t *testing.T) {
 
 		// verify the password was actually updated
 		require.Eventually(t, func() bool {
-			finalUserAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName)
+			finalUserAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, userName, service.ServiceUserGetIncludeSecrets(true))
 			if err != nil {
 				return false
 			}
@@ -168,7 +169,7 @@ func TestServiceUserSecretWatch(t *testing.T) {
 		}, 2*time.Minute, 5*time.Second, "renamed ServiceUser should be running with correct labels")
 
 		require.Eventually(t, func() bool {
-			newUserAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, newUserName)
+			newUserAvn, err := avnGen.ServiceUserGet(ctx, cfg.Project, serviceName, newUserName, service.ServiceUserGetIncludeSecrets(true))
 			if err != nil {
 				return false
 			}

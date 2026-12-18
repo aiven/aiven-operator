@@ -341,7 +341,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("kafka", "host", 9092)},
 			}, nil).Twice()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(nil, newAivenError(404, "not found")).Once()
 		avn.EXPECT().
 			ServiceUserCreate(mock.Anything, user.Spec.Project, user.Spec.ServiceName, mock.MatchedBy(func(in *service.ServiceUserCreateIn) bool {
@@ -349,7 +349,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			})).
 			Return(&service.ServiceUserCreateOut{}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -388,7 +388,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("mysql", "host", 3306)},
 			}, nil).Twice()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(nil, newAivenError(404, "not found")).Once()
 		avn.EXPECT().
 			ServiceUserCreate(mock.Anything, user.Spec.Project, user.Spec.ServiceName, &service.ServiceUserCreateIn{
@@ -404,7 +404,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			}).
 			Return(&service.ServiceUserCredentialsModifyOut{}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: password, Authentication: user.Spec.Authentication}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -431,7 +431,7 @@ func TestServiceUserReconciler(t *testing.T) {
 					Components:  []service.ComponentOut{primaryComponent("kafka", "host", 9092)},
 				}, nil).Twice()
 			avn.EXPECT().
-				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 				Return(nil, newAivenError(404, "not found")).Once()
 			avn.EXPECT().
 				ServiceUserCreate(mock.Anything, user.Spec.Project, user.Spec.ServiceName, mock.MatchedBy(func(in *service.ServiceUserCreateIn) bool {
@@ -439,10 +439,10 @@ func TestServiceUserReconciler(t *testing.T) {
 				})).
 				Return(&service.ServiceUserCreateOut{}, nil).Once()
 			avn.EXPECT().
-				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 				Return(nil, newAivenError(404, "not found")).Once()
 			avn.EXPECT().
-				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 				Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 			avn.EXPECT().
 				ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -476,7 +476,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("valkey", "host", 6379)},
 			}, nil).Twice()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(nil, newAivenError(404, "not found")).Once()
 		avn.EXPECT().
 			ServiceUserCreate(mock.Anything, user.Spec.Project, user.Spec.ServiceName, mock.MatchedBy(func(in *service.ServiceUserCreateIn) bool {
@@ -484,7 +484,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			})).
 			Return(&service.ServiceUserCreateOut{}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{
 				Username:      user.Name,
 				Password:      "pw",
@@ -515,7 +515,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("valkey", "host", 6379)},
 			}, nil).Twice()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(nil, newAivenError(404, "not found")).Once()
 		avn.EXPECT().
 			ServiceUserCreate(mock.Anything, user.Spec.Project, user.Spec.ServiceName, mock.MatchedBy(func(in *service.ServiceUserCreateIn) bool {
@@ -523,7 +523,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			})).
 			Return(&service.ServiceUserCreateOut{}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{
 				Username:      user.Name,
 				Password:      "pw",
@@ -562,7 +562,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			})).
 			Return(&service.ServiceUserCredentialsModifyOut{}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: srcPassword}, nil).Twice()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Twice()
@@ -599,7 +599,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("valkey", "host", 6379)},
 			}, nil).Twice()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{
 				Username:      user.Name,
 				Password:      "pw",
@@ -650,7 +650,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("valkey", "host", 6379)},
 			}, nil).Twice()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{
 				Username:      user.Name,
 				Password:      "current-password",
@@ -677,7 +677,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			}).
 			Return(&service.ServiceUserCredentialsModifyOut{}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{
 				Username:      user.Name,
 				Password:      srcPassword,
@@ -716,7 +716,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("valkey", "host", 6379)},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw", Type: "regular"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -753,7 +753,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("valkey", "host", 6379)},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{
 				Username:      user.Name,
 				Password:      "pw",
@@ -808,7 +808,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{
 				Username:   user.Name,
 				Password:   "pw",
@@ -862,7 +862,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -918,7 +918,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -975,7 +975,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1020,7 +1020,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1053,7 +1053,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("valkey", "valkey.example.com", 6379)},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1085,7 +1085,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("pg", "host", 5432)},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1115,7 +1115,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("pg", "host", 5432)},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1151,7 +1151,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("valkey", "host", 6379)},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1212,7 +1212,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			ServiceGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, mock.Anything).
 			Return(withRoute, nil).Twice()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Times(3)
 		avn.EXPECT().
 			ServiceUserCredentialsModify(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, mock.MatchedBy(func(in *service.ServiceUserCredentialsModifyIn) bool {
@@ -1265,10 +1265,10 @@ func TestServiceUserReconciler(t *testing.T) {
 					Components:  []service.ComponentOut{primaryComponent("kafka", "host", 9092)},
 				}, nil).Once()
 			avn.EXPECT().
-				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 				Return(nil, newAivenError(404, "not found")).Twice()
 			avn.EXPECT().
-				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 				Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 			avn.EXPECT().
 				ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1300,7 +1300,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			}, nil).Once()
 		// Observe path does not retry empty-password — single fetch.
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: ""}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1336,7 +1336,7 @@ func TestServiceUserReconciler(t *testing.T) {
 						Components:  []service.ComponentOut{primaryComponent("kafka", "host", 9092)},
 					}, nil).Once()
 				avn.EXPECT().
-					ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+					ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 					Return(&service.ServiceUserGetOut{Username: user.Name, Password: ""}, nil).Once()
 				avn.EXPECT().
 					ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1376,7 +1376,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			}, nil).Twice()
 		// Observe sees empty.
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: ""}, nil).Once()
 		// Update pushes the source-secret password.
 		avn.EXPECT().
@@ -1387,7 +1387,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			Return(&service.ServiceUserCredentialsModifyOut{}, nil).Once()
 		// Post-Update fetch sees the populated password.
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: srcPassword}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Twice()
@@ -1417,7 +1417,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("mysql", "host", 3306)},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw", Authentication: service.AuthenticationTypeMysqlNativePassword}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1450,7 +1450,7 @@ func TestServiceUserReconciler(t *testing.T) {
 						Components:  []service.ComponentOut{primaryComponent(serviceType, "host", 1234)},
 					}, nil).Once()
 				avn.EXPECT().
-					ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+					ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 					Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 				avn.EXPECT().
 					ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1531,7 +1531,7 @@ func TestServiceUserReconciler(t *testing.T) {
 						Components:  []service.ComponentOut{primaryComponent(tc.serviceType, "host", 3306)},
 					}, nil).Times(3)
 				avn.EXPECT().
-					ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Spec.Username).
+					ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Spec.Username, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 					Return(&service.ServiceUserGetOut{Username: user.Spec.Username, Password: password, Authentication: tc.actual}, nil).Twice()
 				avn.EXPECT().
 					ServiceUserCredentialsModify(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Spec.Username, &service.ServiceUserCredentialsModifyIn{
@@ -1541,7 +1541,7 @@ func TestServiceUserReconciler(t *testing.T) {
 					}).
 					Return(&service.ServiceUserCredentialsModifyOut{}, nil).Once()
 				avn.EXPECT().
-					ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Spec.Username).
+					ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Spec.Username, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 					Return(&service.ServiceUserGetOut{Username: user.Spec.Username, Password: password, Authentication: tc.desired}, nil).Twice()
 				avn.EXPECT().
 					ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Times(3)
@@ -1588,7 +1588,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("mysql", "host", 3306)},
 			}, nil).Twice()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw", Authentication: user.Spec.Authentication}, nil).Times(3)
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Twice()
@@ -1629,7 +1629,7 @@ func TestServiceUserReconciler(t *testing.T) {
 						Components:  []service.ComponentOut{primaryComponent("pg", "host", 5432)},
 					}, nil).Twice()
 				avn.EXPECT().
-					ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+					ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 					Return(&service.ServiceUserGetOut{Username: user.Name, Password: tc.password}, nil).Times(3)
 				avn.EXPECT().
 					ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Twice()
@@ -1671,7 +1671,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("pg", "host", 5432)},
 			}, nil).Times(3)
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "previous-password"}, nil).Twice()
 		avn.EXPECT().
 			ServiceUserCredentialsModify(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, &service.ServiceUserCredentialsModifyIn{
@@ -1680,7 +1680,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			}).
 			Return(&service.ServiceUserCredentialsModifyOut{}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: password}, nil).Twice()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Times(3)
@@ -1721,7 +1721,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("mysql", "host", 3306)},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Authentication: service.AuthenticationTypeCachingSha2Password}, nil).Twice()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1763,7 +1763,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("mysql", "host", 3306)},
 			}, nil).Times(3)
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "api-password", Authentication: service.AuthenticationTypeCachingSha2Password}, nil).Times(4)
 		request := &service.ServiceUserCredentialsModifyIn{
 			NewPassword:    &password,
@@ -1789,7 +1789,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			ServiceUserCredentialsModify(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, request).
 			Return(&service.ServiceUserCredentialsModifyOut{}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: password, Authentication: user.Spec.Authentication}, nil).Once()
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{NamespacedName: client.ObjectKeyFromObject(user)})
@@ -1826,7 +1826,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("valkey", "host", 6379)},
 			}, nil).Twice()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{
 				Username: user.Name,
 				Password: "pw",
@@ -1845,7 +1845,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			})).
 			Return(&service.ServiceUserCredentialsModifyOut{}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{
 				Username:      user.Name,
 				Password:      "pw",
@@ -1875,7 +1875,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("kafka", "host", 9092)},
 			}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(nil, newAivenError(404, "not found")).Once()
 		avn.EXPECT().
 			ServiceUserCreate(mock.Anything, user.Spec.Project, user.Spec.ServiceName, mock.Anything).
@@ -1908,14 +1908,14 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("pg", "host", 5432)},
 			}, nil).Twice()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(nil, newAivenError(404, "not found")).Once()
 		avn.EXPECT().
 			ServiceUserCreate(mock.Anything, user.Spec.Project, user.Spec.ServiceName, mock.Anything).
 			Return(&service.ServiceUserCreateOut{}, nil).Once()
 		// A single fetch: no empty-password retries.
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: ""}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
@@ -1948,7 +1948,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			}, nil).Twice()
 		// The user left behind by a 409 on create, with broader access than the spec.
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once()
 		setACL := avn.EXPECT().
 			ServiceUserCredentialsModify(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, mock.MatchedBy(func(in *service.ServiceUserCredentialsModifyIn) bool {
@@ -1957,7 +1957,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			})).
 			Return(&service.ServiceUserCredentialsModifyOut{}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "pw"}, nil).Once().
 			NotBefore(setACL)
 		avn.EXPECT().
@@ -1986,7 +1986,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			}, nil).Once()
 		// The adopted user's password is readable, but its access is broader than the spec.
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "adopted-pw"}, nil).Once()
 		avn.EXPECT().
 			ServiceUserCredentialsModify(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, mock.Anything).
@@ -2026,7 +2026,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			}, nil).Once()
 		// The password was reset at Aiven, e.g. in the Console.
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Name, Password: "console-pw"}, nil).Once()
 		avn.EXPECT().
 			ServiceUserCredentialsModify(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, mock.Anything).
@@ -2055,7 +2055,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				}, nil).Twice()
 			// Observe and Update each fetch once; Update does not sleep on the empty password.
 			avn.EXPECT().
-				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name).
+				ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Name, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 				Return(&service.ServiceUserGetOut{Username: user.Name, Password: "", PasswordUpdatedTime: passwordUpdated}, nil).Twice()
 			avn.EXPECT().
 				ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Twice()
@@ -2162,7 +2162,7 @@ func TestServiceUserReconciler(t *testing.T) {
 				Components:  []service.ComponentOut{primaryComponent("kafka", "host", 9092)},
 			}, nil).Twice()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Spec.Username).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Spec.Username, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(nil, newAivenError(404, "not found")).Once()
 		avn.EXPECT().
 			ServiceUserCreate(mock.Anything, user.Spec.Project, user.Spec.ServiceName, mock.MatchedBy(func(in *service.ServiceUserCreateIn) bool {
@@ -2170,7 +2170,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			})).
 			Return(&service.ServiceUserCreateOut{}, nil).Once()
 		avn.EXPECT().
-			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Spec.Username).
+			ServiceUserGet(mock.Anything, user.Spec.Project, user.Spec.ServiceName, user.Spec.Username, [][2]string{service.ServiceUserGetIncludeSecrets(true)}).
 			Return(&service.ServiceUserGetOut{Username: user.Spec.Username, Password: "pw"}, nil).Once()
 		avn.EXPECT().
 			ProjectKmsGetCA(mock.Anything, user.Spec.Project).Return("ca", nil).Once()
