@@ -879,7 +879,14 @@ func TestServiceUserRotationReconciler(t *testing.T) {
 		s.api.EXPECT().
 			ServiceUserCredentialsModify(mock.Anything, s.rotation.Spec.Project, s.rotation.Spec.ServiceName, users[0].Username, rotationPasswordRequest("generated-1")).
 			Return(&service.ServiceUserCredentialsModifyOut{Users: redacted}, nil).Once()
-		s.expectServiceUsers(users)
+		// The post-reset read supplies users only; endpoints stay from the first read.
+		refreshed := *s.service
+		refreshed.Users = slices.Clone(users)
+		refreshed.Components = slices.Clone(s.service.Components)
+		refreshed.Components[1].Host = "moved-sasl.example.com"
+		s.api.EXPECT().
+			ServiceGet(mock.Anything, s.rotation.Spec.Project, s.rotation.Spec.ServiceName, [][2]string{service.ServiceGetIncludeSecrets(true)}).
+			Return(&refreshed, nil).Once()
 		s.expectCA()
 
 		_, err := s.reconcile(t)
