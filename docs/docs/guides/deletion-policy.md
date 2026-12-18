@@ -43,9 +43,9 @@ kubectl delete postgresql my-database -n my-namespace --cascade=orphan
 
 ## Connection Secret
 
-`Orphan` keeps only the Aiven resource. The connection Secret is owned by the Kubernetes resource, so Kubernetes deletes it along with that resource, and workloads that read it lose the credentials. Re-creating the resource adopts the Aiven resource and publishes the Secret again, with two exceptions: a powered-off service publishes no Secret, and a `ClickhouseUser` without `connInfoSecretSource` gets a Secret without the password, because the Aiven API does not return it.
+`Orphan` keeps only the Aiven resource. The connection Secret is owned by the Kubernetes resource, so Kubernetes deletes it along with that resource, and workloads that read it lose the credentials. Re-creating the resource adopts the Aiven resource and publishes the Secret again, except, for example, when the service is powered off, or for a `ClickhouseUser` without `connInfoSecretSource`, which gets a Secret without the password because the Aiven API does not return it.
 
-Re-creating the resource also applies its spec to the live Aiven resource, reverting changes made outside Kubernetes in the meantime, unless it has the `controllers.aiven.io/management-policy: CreateOnly` annotation (see [Management Policy](management-policy.md)).
+Re-creating the resource also applies its spec to the live Aiven resource, reverting changes made outside Kubernetes in the meantime, unless it is a service with the `controllers.aiven.io/management-policy: CreateOnly` annotation (see [Management Policy](management-policy.md)).
 
 To keep the Secret as well, delete the resource with orphan propagation, so Kubernetes removes the owner reference instead of deleting the Secret:
 
