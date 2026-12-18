@@ -32,20 +32,28 @@ Now you can safely delete the Kubernetes resource:
 kubectl delete postgresql my-database -n my-namespace
 ```
 
-The Kubernetes resource is deleted, but the Aiven service remains intact and continues running.
+The Kubernetes resource is deleted, but the Aiven service remains intact and continues running. Kubernetes also deletes the connection Secret. To keep it, delete with orphan propagation instead (see [Connection Secret](#connection-secret)):
+
+```bash
+kubectl delete postgresql my-database -n my-namespace --cascade=orphan
+```
 
 !!! note "Validating webhooks still apply"
     The deletion policy does not bypass the validating webhooks. With webhooks enabled, `kubectl delete` is rejected for a service with `terminationProtection: true`, and for a `Project` without `accountId` that has an open balance, even under `Orphan`. Set `terminationProtection: false` (or clear the balance) first.
 
 ## Connection Secret
 
-`Orphan` keeps only the Aiven resource. The connection Secret is owned by the Kubernetes resource, so Kubernetes deletes it along with that resource, and workloads that read it lose the credentials. Re-creating the resource adopts the Aiven service and publishes the Secret again.
+`Orphan` keeps only the Aiven resource. The connection Secret is owned by the Kubernetes resource, so Kubernetes deletes it along with that resource, and workloads that read it lose the credentials. Re-creating the resource adopts the Aiven resource and publishes the Secret again, with two exceptions: a powered-off service publishes no Secret, and a `ClickhouseUser` without `connInfoSecretSource` gets a Secret without the password, because the Aiven API does not return it.
+
+Re-creating the resource also applies its spec to the live Aiven resource, reverting changes made outside Kubernetes in the meantime, unless it has the `controllers.aiven.io/management-policy: CreateOnly` annotation (see [Management Policy](management-policy.md)).
 
 To keep the Secret as well, delete the resource with orphan propagation, so Kubernetes removes the owner reference instead of deleting the Secret:
 
 ```bash
 kubectl delete postgresql my-database -n my-namespace --cascade=orphan
 ```
+
+`--cascade=orphan` on its own keeps only the Secret: without the `Orphan` annotation, the operator still deletes the Aiven resource.
 
 With Argo CD, which prunes with foreground propagation by default, add `PrunePropagationPolicy=orphan` to the Application's `syncPolicy.syncOptions`.
 
