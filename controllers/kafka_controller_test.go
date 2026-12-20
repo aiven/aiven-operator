@@ -5,7 +5,6 @@ import (
 
 	"github.com/aiven/go-client-codegen/handler/service"
 	"github.com/stretchr/testify/assert"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/aiven/aiven-operator/api/v1alpha1"
 )
@@ -176,8 +175,8 @@ func TestKafkaSecretData(t *testing.T) {
 		}
 	}
 	kafka := &v1alpha1.Kafka{
-		TypeMeta:   metav1.TypeMeta{Kind: "Kafka"},
-		ObjectMeta: metav1.ObjectMeta{Name: "kafka", Namespace: "default"},
+		Kind: "Kafka",
+		Name: "kafka", Namespace: "default",
 	}
 
 	want := func(saslHost, saslPort, srHost, srPort string) map[string]string {

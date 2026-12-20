@@ -55,7 +55,7 @@ func TestClickhouseDatabaseReconciler(t *testing.T) {
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{Name: db.Name, Namespace: db.Namespace},
+			Name: db.Name, Namespace: db.Namespace,
 		})
 		return r, res, err
 	}

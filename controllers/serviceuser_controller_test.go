@@ -246,6 +246,7 @@ func TestServiceUserReconciler(t *testing.T) {
 			Client: fake.NewClientBuilder().
 				WithScheme(scheme).
 				WithStatusSubresource(&v1alpha1.ServiceUser{}).
+				WithInterceptorFuncs(cachedTypeMeta(scheme)).
 				WithObjects(objects...).
 				Build(),
 			Scheme:       scheme,
@@ -259,10 +260,8 @@ func TestServiceUserReconciler(t *testing.T) {
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{
-				Name:      user.Name,
-				Namespace: user.Namespace,
-			},
+			Name:      user.Name,
+			Namespace: user.Namespace,
 		})
 		return r, res, err
 	}
@@ -375,8 +374,8 @@ func TestServiceUserReconciler(t *testing.T) {
 		user.Spec.ConnInfoSecretSource = &v1alpha1.ConnInfoSecretSource{Name: "src", PasswordKey: "PASSWORD"}
 		password := "source-secret-password"
 		src := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "src", Namespace: user.Namespace},
-			Data:       map[string][]byte{"PASSWORD": []byte(password)},
+			Name: "src", Namespace: user.Namespace,
+			Data: map[string][]byte{"PASSWORD": []byte(password)},
 		}
 
 		avn := avngen.NewMockClient(t)
@@ -543,8 +542,8 @@ func TestServiceUserReconciler(t *testing.T) {
 
 		srcPassword := "external-secret-password"
 		src := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "src", Namespace: user.Namespace},
-			Data:       map[string][]byte{"PASSWORD": []byte(srcPassword)},
+			Name: "src", Namespace: user.Namespace,
+			Data: map[string][]byte{"PASSWORD": []byte(srcPassword)},
 		}
 
 		avn := avngen.NewMockClient(t)
@@ -636,8 +635,8 @@ func TestServiceUserReconciler(t *testing.T) {
 
 		srcPassword := "external-secret-password"
 		src := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "src", Namespace: user.Namespace},
-			Data:       map[string][]byte{"PASSWORD": []byte(srcPassword)},
+			Name: "src", Namespace: user.Namespace,
+			Data: map[string][]byte{"PASSWORD": []byte(srcPassword)},
 		}
 		operations := make([]service.ServiceUserCredentialsModifyOperationType, 0, 2)
 
@@ -887,7 +886,7 @@ func TestServiceUserReconciler(t *testing.T) {
 		}
 
 		existingSecret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: user.Name, Namespace: user.Namespace},
+			Name: user.Name, Namespace: user.Namespace,
 			Data: map[string][]byte{
 				"SERVICEUSER_SASL_HOST":            []byte("old-sasl.example.com"),
 				"SERVICEUSER_SASL_PORT":            []byte("9093"),
@@ -943,7 +942,7 @@ func TestServiceUserReconciler(t *testing.T) {
 		}
 
 		existingSecret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: user.Name, Namespace: user.Namespace},
+			Name: user.Name, Namespace: user.Namespace,
 			Data: map[string][]byte{
 				"SERVICEUSER_SASL_HOST":            []byte("old-sasl.example.com"),
 				"SERVICEUSER_SASL_PORT":            []byte("9093"),
@@ -1137,8 +1136,8 @@ func TestServiceUserReconciler(t *testing.T) {
 		user.Spec.ConnInfoSecretSource = &v1alpha1.ConnInfoSecretSource{Name: "src", PasswordKey: "PASSWORD"}
 		user.Spec.AccessControl = &v1alpha1.ServiceUserAccessControl{ValkeyACLKeys: []string{"prefix_*:*"}}
 		src := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "src", Namespace: user.Namespace},
-			Data:       map[string][]byte{"PASSWORD": []byte("external-secret-password")},
+			Name: "src", Namespace: user.Namespace,
+			Data: map[string][]byte{"PASSWORD": []byte("external-secret-password")},
 		}
 
 		avn := avngen.NewMockClient(t)
@@ -1183,8 +1182,8 @@ func TestServiceUserReconciler(t *testing.T) {
 		user.Spec.AccessControl = &v1alpha1.ServiceUserAccessControl{ValkeyACLKeys: []string{"prefix_*:*"}}
 		srcPassword := "external-secret-password"
 		src := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "src", Namespace: user.Namespace},
-			Data:       map[string][]byte{"PASSWORD": []byte(srcPassword)},
+			Name: "src", Namespace: user.Namespace,
+			Data: map[string][]byte{"PASSWORD": []byte(srcPassword)},
 		}
 
 		withoutRoute := &service.ServiceGetOut{
@@ -1232,7 +1231,7 @@ func TestServiceUserReconciler(t *testing.T) {
 		r, res := runScenario(t, user, avn, src)
 		require.Equal(t, ctrlruntime.Result{RequeueAfter: testPollInterval}, res)
 
-		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{NamespacedName: types.NamespacedName{Name: user.Name, Namespace: user.Namespace}})
+		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{Name: user.Name, Namespace: user.Namespace})
 		require.NoError(t, err)
 		require.Equal(t, ctrlruntime.Result{RequeueAfter: testPollInterval}, res)
 
@@ -1362,8 +1361,8 @@ func TestServiceUserReconciler(t *testing.T) {
 
 		srcPassword := "external-secret-password"
 		src := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "src", Namespace: user.Namespace},
-			Data:       map[string][]byte{"PASSWORD": []byte(srcPassword)},
+			Name: "src", Namespace: user.Namespace,
+			Data: map[string][]byte{"PASSWORD": []byte(srcPassword)},
 		}
 
 		avn := avngen.NewMockClient(t)
@@ -1658,8 +1657,8 @@ func TestServiceUserReconciler(t *testing.T) {
 		}
 		password := "source-secret-password"
 		src := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "src", Namespace: user.Namespace},
-			Data:       map[string][]byte{"PASSWORD": []byte(password)},
+			Name: "src", Namespace: user.Namespace,
+			Data: map[string][]byte{"PASSWORD": []byte(password)},
 		}
 
 		avn := avngen.NewMockClient(t)
@@ -1708,8 +1707,8 @@ func TestServiceUserReconciler(t *testing.T) {
 			instanceIsRunningAnnotation:   "true",
 		}
 		secret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: user.Name, Namespace: user.Namespace},
-			Data:       map[string][]byte{"SERVICEUSER_PASSWORD": []byte("published-password")},
+			Name: user.Name, Namespace: user.Namespace,
+			Data: map[string][]byte{"SERVICEUSER_PASSWORD": []byte("published-password")},
 		}
 
 		avn := avngen.NewMockClient(t)
@@ -1750,8 +1749,8 @@ func TestServiceUserReconciler(t *testing.T) {
 		}
 		password := "source-secret-password"
 		src := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "src", Namespace: user.Namespace},
-			Data:       map[string][]byte{"PASSWORD": []byte(password)},
+			Name: "src", Namespace: user.Namespace,
+			Data: map[string][]byte{"PASSWORD": []byte(password)},
 		}
 
 		avn := avngen.NewMockClient(t)
@@ -2012,8 +2011,8 @@ func TestServiceUserReconciler(t *testing.T) {
 		user.Spec.AccessControl = &v1alpha1.ServiceUserAccessControl{ValkeyACLKeys: []string{"cache:*"}}
 
 		stale := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: user.Name, Namespace: user.Namespace},
-			Data:       map[string][]byte{"SERVICEUSER_PASSWORD": []byte("old-pw")},
+			Name: user.Name, Namespace: user.Namespace,
+			Data: map[string][]byte{"SERVICEUSER_PASSWORD": []byte("old-pw")},
 		}
 
 		avn := avngen.NewMockClient(t)

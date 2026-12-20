@@ -59,10 +59,8 @@ func (c *SecretFinalizerGCController) SetupWithManager(mgr ctrl.Manager, hasDefa
 				if auth := ao.AuthSecretRef(); auth != nil {
 					return []reconcile.Request{
 						{
-							NamespacedName: types.NamespacedName{
-								Name:      auth.Name,
-								Namespace: ao.GetNamespace(),
-							},
+							Name:      auth.Name,
+							Namespace: ao.GetNamespace(),
 						},
 					}
 				} else if !hasDefaultToken {

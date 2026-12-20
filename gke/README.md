@@ -65,6 +65,6 @@ Required in `.env`:
 
 Optional configuration:
 - `REGION` - GCP region (default: europe-west1)
-- `KUBERNETES_VERSION` - GKE version (default: 1.32)
+- `KUBERNETES_VERSION` - GKE version (default: 1.35)
 - `DEV_PREFIX` - Resource name prefix (auto-detected from username)
 - `MY_PUBLIC_IP` - IP for cluster access (auto-detected)

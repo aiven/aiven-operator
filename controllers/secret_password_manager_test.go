@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -42,10 +41,8 @@ func TestPasswordManager_GetPasswordFromSecret(t *testing.T) {
 			},
 			resourceNS: "default",
 			secret: &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-secret",
-					Namespace: "default",
-				},
+				Name:      "test-secret",
+				Namespace: "default",
 				Data: map[string][]byte{
 					"PASSWORD": []byte("ValidPassword123!"),
 				},
@@ -72,10 +69,8 @@ func TestPasswordManager_GetPasswordFromSecret(t *testing.T) {
 			},
 			resourceNS: "default",
 			secret: &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-secret",
-					Namespace: "default",
-				},
+				Name:      "test-secret",
+				Namespace: "default",
 				Data: map[string][]byte{
 					"OTHER_KEY": []byte("ValidPassword123!"),
 				},
@@ -91,10 +86,8 @@ func TestPasswordManager_GetPasswordFromSecret(t *testing.T) {
 			},
 			resourceNS: "default",
 			secret: &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-secret",
-					Namespace: "default",
-				},
+				Name:      "test-secret",
+				Namespace: "default",
 				Data: map[string][]byte{
 					"PASSWORD": []byte("short"),
 				},
@@ -110,10 +103,8 @@ func TestPasswordManager_GetPasswordFromSecret(t *testing.T) {
 			},
 			resourceNS: "default",
 			secret: &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-secret",
-					Namespace: "default",
-				},
+				Name:      "test-secret",
+				Namespace: "default",
 				Data: map[string][]byte{
 					"PASSWORD": []byte(string(make([]byte, 257))), // 257 characters
 				},
@@ -133,10 +124,8 @@ func TestPasswordManager_GetPasswordFromSecret(t *testing.T) {
 			}
 
 			user := &v1alpha1.ClickhouseUser{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-user",
-					Namespace: tt.resourceNS,
-				},
+				Name:      "test-user",
+				Namespace: tt.resourceNS,
 				Spec: v1alpha1.ClickhouseUserSpec{
 					ConnInfoSecretSource: tt.secretSource,
 				},
@@ -195,20 +184,16 @@ func TestPasswordManager_PasswordValidation(t *testing.T) {
 			}
 
 			secret := &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-secret",
-					Namespace: "default",
-				},
+				Name:      "test-secret",
+				Namespace: "default",
 				Data: map[string][]byte{
 					"PASSWORD": []byte(password),
 				},
 			}
 
 			user := &v1alpha1.ClickhouseUser{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-user",
-					Namespace: "default",
-				},
+				Name:      "test-user",
+				Namespace: "default",
 				Spec: v1alpha1.ClickhouseUserSpec{
 					ConnInfoSecretSource: &v1alpha1.ConnInfoSecretSource{
 						Name:        "test-secret",
@@ -238,20 +223,16 @@ func TestPasswordManager_NamespaceResolution(t *testing.T) {
 
 	// Secret must always be in the same namespace as the resource
 	secret := &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test-secret",
-			Namespace: "resource-ns",
-		},
+		Name:      "test-secret",
+		Namespace: "resource-ns",
 		Data: map[string][]byte{
 			"PASSWORD": []byte("ValidPassword123!"),
 		},
 	}
 
 	user := &v1alpha1.ClickhouseUser{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test-user",
-			Namespace: "resource-ns",
-		},
+		Name:      "test-user",
+		Namespace: "resource-ns",
 		Spec: v1alpha1.ClickhouseUserSpec{
 			ConnInfoSecretSource: &v1alpha1.ConnInfoSecretSource{
 				Name:        "test-secret",

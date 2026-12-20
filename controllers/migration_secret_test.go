@@ -242,8 +242,8 @@ func newFakeClient(objects ...corev1.Secret) *fake.ClientBuilder {
 
 func secretInNs(name, ns string, data map[string][]byte) corev1.Secret {
 	return corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: ns},
-		Data:       data,
+		Name: name, Namespace: ns,
+		Data: data,
 	}
 }
 

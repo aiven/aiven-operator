@@ -50,6 +50,7 @@ func TestConnectionPoolReconciler(t *testing.T) {
 			Client: fake.NewClientBuilder().
 				WithScheme(scheme).
 				WithStatusSubresource(&v1alpha1.ConnectionPool{}).
+				WithInterceptorFuncs(cachedTypeMeta(scheme)).
 				WithObjects([]client.Object{cp}...).
 				Build(),
 			Scheme:       scheme,
@@ -63,7 +64,7 @@ func TestConnectionPoolReconciler(t *testing.T) {
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{Name: cp.Name, Namespace: cp.Namespace},
+			Name: cp.Name, Namespace: cp.Namespace,
 		})
 		return r, res, err
 	}

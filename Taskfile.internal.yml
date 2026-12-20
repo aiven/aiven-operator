@@ -20,17 +20,17 @@ vars:
   # Kubernetes & Kind configuration
   KUBECTL_BIN: kubectl
   KIND_CLUSTER_NAME: aiven-operator
-  KIND_NODE_IMAGE: kindest/node:v1.26.6
+  KIND_NODE_IMAGE: kindest/node:v1.35.8
   KIND_WAIT_DURATION: 5m
-  ENVTEST_K8S_VERSION: 1.26.*
+  ENVTEST_K8S_VERSION: 1.35.*
 
   # Tool versions
   KUSTOMIZE_VERSION: v4.5.7
-  CONTROLLER_TOOLS_VERSION: v0.19.0
-  ENVTEST_VERSION: release-0.19
-  GOLANGCILINT_VERSION: v2.15.0
+  CONTROLLER_TOOLS_VERSION: v0.20.1
+  ENVTEST_VERSION: release-0.23
+  GOLANGCILINT_VERSION: v2.16.0
   SELPROJ_VERSION: v0.1.0
-  CERT_MANAGER_TAG: v1.13.0
+  CERT_MANAGER_TAG: v1.22.0
   KIND_KUBECTL_CONTEXT: kind-{{.KIND_CLUSTER_NAME}}
 
   # Tool binaries
@@ -98,7 +98,7 @@ tasks:
         mv {{.LOCALBIN}}/setup-envtest {{.ENVTEST}}
 
         echo "📦 Installing Kubebuilder assets..."
-        {{.ENVTEST}} use "{{.ENVTEST_K8S_VERSION | default "1.26.*"}}" --bin-dir {{.LOCALBIN}} -p path
+        {{.ENVTEST}} use "{{.ENVTEST_K8S_VERSION | default "1.35.*"}}" --bin-dir {{.LOCALBIN}} -p path
         echo "✅ setup-envtest and assets installed"
 
   tools:install:golangci-lint:
@@ -266,16 +266,33 @@ tasks:
   # Kind Cluster Management
   # ==============================================
 
+  kind:start:
+    desc: Start the local Kind cluster if it exists but is not running
+    silent: true
+    cmds:
+      - |
+        if ! kind get clusters 2>/dev/null | grep -qx {{.KIND_CLUSTER_NAME}}; then
+          exit 0
+        fi
+        {{.CONTAINER_TOOL}} start {{.KIND_CLUSTER_NAME}}-control-plane >/dev/null
+        for _ in $(seq 1 60); do
+          if kubectl cluster-info --context {{.KIND_KUBECTL_CONTEXT}} --request-timeout=5s >/dev/null 2>&1; then
+            echo "✅ Kind cluster '{{.KIND_CLUSTER_NAME}}' is running"
+            exit 0
+          fi
+          sleep 2
+        done
+        echo "❌ Kind cluster '{{.KIND_CLUSTER_NAME}}' did not become reachable."
+        echo "   Run 'task kind:delete' and retry."
+        exit 1
+
   kind:create:
     desc: Create local Kind cluster
+    deps: [kind:start]
     cmds:
       - |
         if kubectl cluster-info --context {{.KIND_KUBECTL_CONTEXT}} >/dev/null 2>&1; then
           echo "✅ Kind cluster '{{.KIND_CLUSTER_NAME}}' already exists"
-        elif kind get clusters 2>/dev/null | grep -qx {{.KIND_CLUSTER_NAME}}; then
-          echo "❌ Kind cluster '{{.KIND_CLUSTER_NAME}}' exists but is not running."
-          echo "   Run 'task kind:delete' and retry."
-          exit 1
         else
           echo "🚀 Creating Kind cluster '{{.KIND_CLUSTER_NAME}}'..."
           kind create cluster \

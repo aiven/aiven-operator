@@ -331,11 +331,11 @@ func TestServiceController_Observe(t *testing.T) {
 		t.Parallel()
 
 		ownedBy := func(uid types.UID) corev1.Secret {
-			return corev1.Secret{ObjectMeta: metav1.ObjectMeta{
+			return corev1.Secret{
 				Name:            "my-grafana",
 				Namespace:       "default",
 				OwnerReferences: []metav1.OwnerReference{{Controller: new(true), UID: uid, Name: "my-grafana"}},
-			}}
+			}
 		}
 		for name, tc := range map[string]struct {
 			secrets []corev1.Secret
@@ -468,7 +468,7 @@ func TestServiceController_Observe(t *testing.T) {
 		t.Run("Clickhouse plan reported under another name -> up to date, running", func(t *testing.T) {
 			t.Parallel()
 
-			ch := &v1alpha1.Clickhouse{ObjectMeta: metav1.ObjectMeta{Name: "my-clickhouse", Namespace: "default"}}
+			ch := &v1alpha1.Clickhouse{Name: "my-clickhouse", Namespace: "default"}
 			ch.Spec.Project = "test-project"
 			ch.Spec.Plan = "startup-v2-16"
 			ch.Spec.CloudName = "google-europe-west1"
@@ -535,8 +535,8 @@ func TestServiceController_Observe(t *testing.T) {
 			gf := newRunningGrafana(t)
 			gf.Spec.ProjectVPCRef = &v1alpha1.ResourceReference{Name: "test-vpc"}
 			vpc := &v1alpha1.ProjectVPC{
-				ObjectMeta: metav1.ObjectMeta{Name: "test-vpc", Namespace: "default"},
-				Status:     v1alpha1.ProjectVPCStatus{ID: "vpc-2"},
+				Name: "test-vpc", Namespace: "default",
+				Status: v1alpha1.ProjectVPCStatus{ID: "vpc-2"},
 			}
 			k8s := fake.NewClientBuilder().WithScheme(newLifecycleScheme(t)).WithObjects(vpc).Build()
 
@@ -562,7 +562,7 @@ func TestServiceController_Observe(t *testing.T) {
 
 			gf := newRunningGrafana(t)
 			gf.Spec.ProjectVPCRef = &v1alpha1.ResourceReference{Name: "test-vpc"}
-			vpc := &v1alpha1.ProjectVPC{ObjectMeta: metav1.ObjectMeta{Name: "test-vpc", Namespace: "default"}}
+			vpc := &v1alpha1.ProjectVPC{Name: "test-vpc", Namespace: "default"}
 			k8s := fake.NewClientBuilder().WithScheme(newLifecycleScheme(t)).WithObjects(vpc).Build()
 
 			avn := avngen.NewMockClient(t)
@@ -759,7 +759,7 @@ func TestServiceController_Observe(t *testing.T) {
 
 		// KafkaConnect has no secretData, exercising the nil branch.
 		kc := &v1alpha1.KafkaConnect{
-			ObjectMeta: metav1.ObjectMeta{Name: "kafka-connect", Namespace: "default", Generation: 1},
+			Name: "kafka-connect", Namespace: "default", Generation: 1,
 			Spec: v1alpha1.KafkaConnectSpec{
 				BaseServiceFields: v1alpha1.BaseServiceFields{
 					ProjectDependant: v1alpha1.ProjectDependant{ProjectField: v1alpha1.ProjectField{Project: "test-project"}},
@@ -960,7 +960,7 @@ spec:
 		t.Parallel()
 
 		kc := &v1alpha1.KafkaConnect{
-			ObjectMeta: metav1.ObjectMeta{Name: "kafka-connect", Namespace: "default", Generation: 1},
+			Name: "kafka-connect", Namespace: "default", Generation: 1,
 			Spec: v1alpha1.KafkaConnectSpec{
 				BaseServiceFields: v1alpha1.BaseServiceFields{
 					ProjectDependant: v1alpha1.ProjectDependant{ProjectField: v1alpha1.ProjectField{Project: "test-project"}},
@@ -1043,7 +1043,7 @@ spec:
 			pg := newMigratingPG(t)
 			pg.Spec.MigrationSecretSource = &v1alpha1.MigrationSecretSource{Name: "creds", DeleteAfterMigration: true}
 
-			secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "creds", Namespace: "default"}}
+			secret := &corev1.Secret{Name: "creds", Namespace: "default"}
 			k8s := fake.NewClientBuilder().WithScheme(scheme).WithObjects(secret).Build()
 
 			avn := avngen.NewMockClient(t)
@@ -1128,7 +1128,7 @@ spec:
 			pg.Spec.MigrationSecretSource = &v1alpha1.MigrationSecretSource{Name: "creds", DeleteAfterMigration: true}
 			ctx := withManagementPolicy(t.Context(), managementPolicyCreateOnly)
 
-			secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "creds", Namespace: "default"}}
+			secret := &corev1.Secret{Name: "creds", Namespace: "default"}
 			k8s := fake.NewClientBuilder().WithScheme(scheme).WithObjects(secret).Build()
 
 			avn := avngen.NewMockClient(t)
@@ -1159,7 +1159,7 @@ spec:
 			pg.Spec.MigrationSecretSource = &v1alpha1.MigrationSecretSource{Name: "creds", DeleteAfterMigration: true}
 			markMigrationDone(pg)
 
-			secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "creds", Namespace: "default"}}
+			secret := &corev1.Secret{Name: "creds", Namespace: "default"}
 			k8s := fake.NewClientBuilder().WithScheme(scheme).WithObjects(secret).Build()
 
 			avn := avngen.NewMockClient(t)
@@ -1223,8 +1223,8 @@ spec:
 			t.Parallel()
 
 			kafka := &v1alpha1.Kafka{
-				TypeMeta:   metav1.TypeMeta{Kind: "Kafka", APIVersion: "aiven.io/v1alpha1"},
-				ObjectMeta: metav1.ObjectMeta{Name: "my-kafka", Namespace: "default", Generation: 1},
+				Kind: "Kafka", APIVersion: "aiven.io/v1alpha1",
+				Name: "my-kafka", Namespace: "default", Generation: 1,
 				Spec: v1alpha1.KafkaSpec{
 					ServiceCommonSpec: v1alpha1.ServiceCommonSpec{
 						BaseServiceFields: v1alpha1.BaseServiceFields{
@@ -1358,8 +1358,8 @@ func TestServiceController_Create(t *testing.T) {
 		gf.Spec.ProjectVPCRef = &v1alpha1.ResourceReference{Name: "test-vpc"}
 
 		vpc := &v1alpha1.ProjectVPC{
-			ObjectMeta: metav1.ObjectMeta{Name: "test-vpc", Namespace: "default"},
-			Status:     v1alpha1.ProjectVPCStatus{ID: "vpc-123"},
+			Name: "test-vpc", Namespace: "default",
+			Status: v1alpha1.ProjectVPCStatus{ID: "vpc-123"},
 		}
 		k8s := fake.NewClientBuilder().WithScheme(newLifecycleScheme(t)).WithObjects(vpc).Build()
 
@@ -1610,7 +1610,7 @@ func TestServiceController_Create(t *testing.T) {
 		pg.Spec.UserConfig = &pguserconfig.PgUserConfig{}
 
 		secret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "creds", Namespace: "default"},
+			Name: "creds", Namespace: "default",
 			Data: map[string][]byte{
 				"host": []byte("source.example.com"),
 				"port": []byte("5432"),
@@ -1663,7 +1663,7 @@ func TestServiceController_Create(t *testing.T) {
 		})
 
 		secret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "creds", Namespace: "default"},
+			Name: "creds", Namespace: "default",
 			Data: map[string][]byte{
 				"host": []byte("source.example.com"),
 				"port": []byte("5432"),
@@ -1730,7 +1730,7 @@ func TestServiceController_Create(t *testing.T) {
 				builder := fake.NewClientBuilder().WithScheme(newLifecycleScheme(t))
 				if tc.secretExists {
 					builder = builder.WithObjects(&corev1.Secret{
-						ObjectMeta: metav1.ObjectMeta{Name: "creds", Namespace: "default"},
+						Name: "creds", Namespace: "default",
 						Data: map[string][]byte{
 							"host": []byte("source.example.com"),
 							"port": []byte("5432"),
@@ -2124,7 +2124,7 @@ func TestServiceController_Update(t *testing.T) {
 
 		gf := newObjectFromYAML[v1alpha1.Grafana](t, yamlGrafanaSvc)
 		gf.Spec.ProjectVPCRef = &v1alpha1.ResourceReference{Name: "new-vpc"}
-		vpc := &v1alpha1.ProjectVPC{ObjectMeta: metav1.ObjectMeta{Name: "new-vpc", Namespace: "default"}}
+		vpc := &v1alpha1.ProjectVPC{Name: "new-vpc", Namespace: "default"}
 		k8s := fake.NewClientBuilder().WithScheme(newLifecycleScheme(t)).WithObjects(vpc).Build()
 
 		// No ServiceGet or ServiceUpdate: the live VPC must not be echoed in place of the requested one.
@@ -2195,7 +2195,7 @@ func TestServiceController_Update(t *testing.T) {
 
 			pg := newMigratingPG(t)
 			secret := &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{Name: "creds", Namespace: "default"},
+				Name: "creds", Namespace: "default",
 				Data: map[string][]byte{
 					"host": []byte("source.example.com"),
 					"port": []byte("5432"),
@@ -2539,7 +2539,7 @@ func TestServiceController_Delete(t *testing.T) {
 		}).(*Reconciler[*v1alpha1.PostgreSQL])
 		r.newAivenGeneratedClient = func(_, _, _ string) (avngen.Client, error) { return avn, nil }
 
-		_, err := r.Reconcile(t.Context(), ctrlruntime.Request{NamespacedName: types.NamespacedName{Name: pg.Name, Namespace: pg.Namespace}})
+		_, err := r.Reconcile(t.Context(), ctrlruntime.Request{Name: pg.Name, Namespace: pg.Namespace})
 		require.NoError(t, err)
 		err = k8s.Get(t.Context(), types.NamespacedName{Name: pg.Name, Namespace: pg.Namespace}, &v1alpha1.PostgreSQL{})
 		require.True(t, apierrors.IsNotFound(err), "finalizer removed, object gone: %v", err)

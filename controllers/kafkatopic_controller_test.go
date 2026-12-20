@@ -78,10 +78,8 @@ func TestKafkaTopicReconciler(t *testing.T) {
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{
-				Name:      topic.Name,
-				Namespace: topic.Namespace,
-			},
+			Name:      topic.Name,
+			Namespace: topic.Namespace,
 		})
 		return r, res, err
 	}

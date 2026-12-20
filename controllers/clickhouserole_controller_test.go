@@ -56,7 +56,7 @@ func TestClickhouseRoleReconciler(t *testing.T) {
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{Name: role.Name, Namespace: role.Namespace},
+			Name: role.Name, Namespace: role.Namespace,
 		})
 		return r, res, err
 	}

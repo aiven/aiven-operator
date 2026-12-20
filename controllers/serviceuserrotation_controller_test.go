@@ -55,8 +55,8 @@ func TestServiceUserRotationReconciler(t *testing.T) {
 		cr.Namespace, cr.UID, cr.Generation = "default", types.UID("rotation-uid"), 1
 
 		auth := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: cr.Spec.AuthSecretRef.Name, Namespace: cr.Namespace},
-			Data:       map[string][]byte{cr.Spec.AuthSecretRef.Key: []byte("test-token")},
+			Name: cr.Spec.AuthSecretRef.Name, Namespace: cr.Namespace,
+			Data: map[string][]byte{cr.Spec.AuthSecretRef.Key: []byte("test-token")},
 		}
 		scheme := runtime.NewScheme()
 		require.NoError(t, clientgoscheme.AddToScheme(scheme))
@@ -1354,8 +1354,8 @@ func TestServiceUserRotationReconciler(t *testing.T) {
 	t.Run("Does not adopt an unrelated connection Secret", func(t *testing.T) {
 		s := newRotationScenario(t)
 		secret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: s.secretKey().Name, Namespace: s.secretKey().Namespace},
-			Data:       map[string][]byte{"PASSWORD": []byte("someone-else")},
+			Name: s.secretKey().Name, Namespace: s.secretKey().Namespace,
+			Data: map[string][]byte{"PASSWORD": []byte("someone-else")},
 		}
 		require.NoError(t, s.client.Create(t.Context(), secret))
 		s.expectService()

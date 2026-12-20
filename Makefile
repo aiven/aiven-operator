@@ -8,7 +8,7 @@ else
 endif
 
 # ENVTEST_K8S_VERSION refers to the version of kubebuilder assets to be downloaded by envtest binary.
-ENVTEST_K8S_VERSION = "1.26.*"
+ENVTEST_K8S_VERSION = "1.35.*"
 KUBEBUILDER_ASSETS_CMD = '$(ENVTEST) use "$(ENVTEST_K8S_VERSION)" --bin-dir $(LOCALBIN) -p path'
 
 # Get the currently used golang install path (in GOPATH/bin, unless GOBIN is set)
@@ -203,10 +203,10 @@ SELPROJ = $(LOCALBIN)/selproj-$(SELPROJ_VERSION)
 
 ## Tool Versions
 KUSTOMIZE_VERSION ?= v4.5.7
-CONTROLLER_TOOLS_VERSION ?= v0.19.0
+CONTROLLER_TOOLS_VERSION ?= v0.20.1
 OPERATOR_SDK_VERSION ?= v1.38.0
-ENVTEST_VERSION ?= release-0.19
-GOLANGCI_LINT_VERSION ?= v2.5.0
+ENVTEST_VERSION ?= release-0.23
+GOLANGCI_LINT_VERSION ?= v2.16.0
 SELPROJ_VERSION ?= v0.1.0
 
 .PHONY: kustomize
@@ -250,7 +250,7 @@ ci-selproj: selproj
 	$(SELPROJ)
 
 ENABLE_WEBHOOKS ?= true
-CERT_MANAGER_TAG ?= v1.11.0
+CERT_MANAGER_TAG ?= v1.22.0
 OPERATOR_IMAGE_TAG ?= $(shell git rev-parse HEAD)
 
 # Podman requires specific image name
@@ -280,7 +280,7 @@ e2e-setup-kind: check-env-vars ## Setup kind cluster and install operator.
 
 # Check that kind cluster is running. Keep the --image argument in sync with developer-docs.md
 	@kubectl config view -o jsonpath='{.contexts[*].name}' | grep -q kind-kind || \
-	 (echo ">> Kind cluster not found. Please create it using 'kind create cluster --image kindest/node:v1.26.6 --wait 5m'"; exit 1)
+	 (echo ">> Kind cluster not found. Please create it using 'kind create cluster --image kindest/node:v1.35.8 --wait 5m'"; exit 1)
 
 	$(MAKE) cleanup
 

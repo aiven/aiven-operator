@@ -70,6 +70,7 @@ func TestOrganizationProjectReconciler(t *testing.T) {
 			Client: fake.NewClientBuilder().
 				WithScheme(scheme).
 				WithStatusSubresource(&v1alpha1.OrganizationProject{}).
+				WithInterceptorFuncs(cachedTypeMeta(scheme)).
 				WithObjects([]client.Object{op}...).
 				Build(),
 			Scheme:       scheme,
@@ -83,7 +84,7 @@ func TestOrganizationProjectReconciler(t *testing.T) {
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{Name: op.Name, Namespace: op.Namespace},
+			Name: op.Name, Namespace: op.Namespace,
 		})
 		return r, res, err
 	}

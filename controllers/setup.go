@@ -142,7 +142,7 @@ func newController(mgr ctrl.Manager, name string, cfg SetupConfig, kinds kindSet
 		Client:          mgr.GetClient(),
 		Log:             ctrl.Log.WithName("controllers").WithName(name),
 		Scheme:          mgr.GetScheme(),
-		Recorder:        mgr.GetEventRecorderFor(strings.ToLower(name) + "-reconciler"),
+		Recorder:        mgr.GetEventRecorderFor(strings.ToLower(name) + "-reconciler"), //nolint:staticcheck // old core/v1 events API
 		DefaultToken:    cfg.DefaultToken,
 		KubeVersion:     cfg.KubeVersion,
 		OperatorVersion: cfg.OperatorVersion,

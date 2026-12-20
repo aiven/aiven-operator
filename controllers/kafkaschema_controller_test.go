@@ -348,23 +348,22 @@ func TestKafkaSchemaReconciler(t *testing.T) {
 
 	t.Run("Resolves kafkaSchemaRef from referent spec and status", func(t *testing.T) {
 		referent := &v1alpha1.KafkaSchema{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:       "referent",
-				Namespace:  "default",
-				Generation: 1,
-				Annotations: map[string]string{
-					processedGenerationAnnotation: "1",
-					instanceIsRunningAnnotation:   "true",
-				},
+			Name:       "referent",
+			Namespace:  "default",
+			Generation: 1,
+			Annotations: map[string]string{
+				processedGenerationAnnotation: "1",
+				instanceIsRunningAnnotation:   "true",
 			},
 			Spec: func() v1alpha1.KafkaSchemaSpec {
 				s := v1alpha1.KafkaSchemaSpec{
 					SubjectName: "resolved-subject",
 					SchemaType:  kafkaschemaregistry.SchemaTypeProtobuf,
 					Schema:      "syntax = \"proto3\"; message X {}",
+
+					Project:     "test-project",
+					ServiceName: "test-service",
 				}
-				s.Project = "test-project"
-				s.ServiceName = "test-service"
 				return s
 			}(),
 			Status: v1alpha1.KafkaSchemaStatus{
@@ -416,21 +415,20 @@ func TestKafkaSchemaReconciler(t *testing.T) {
 
 	t.Run("Resolves explicit and kafkaSchemaRef entries in one list", func(t *testing.T) {
 		referent := &v1alpha1.KafkaSchema{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:       "referent",
-				Namespace:  "default",
-				Generation: 1,
-				Annotations: map[string]string{
-					processedGenerationAnnotation: "1",
-					instanceIsRunningAnnotation:   "true",
-				},
+			Name:       "referent",
+			Namespace:  "default",
+			Generation: 1,
+			Annotations: map[string]string{
+				processedGenerationAnnotation: "1",
+				instanceIsRunningAnnotation:   "true",
 			},
 			Spec: func() v1alpha1.KafkaSchemaSpec {
 				s := v1alpha1.KafkaSchemaSpec{
 					SubjectName: "shared-subject",
+
+					Project:     "test-project",
+					ServiceName: "test-service",
 				}
-				s.Project = "test-project"
-				s.ServiceName = "test-service"
 				return s
 			}(),
 			Status: v1alpha1.KafkaSchemaStatus{ID: 1, Version: 3},
@@ -505,21 +503,20 @@ func TestKafkaSchemaReconciler(t *testing.T) {
 	// The reconciler must soft-requeue.
 	t.Run("Requeues from Create when referent is Ready but its Status.Version is still zero", func(t *testing.T) {
 		referent := &v1alpha1.KafkaSchema{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:       "referent",
-				Namespace:  "default",
-				Generation: 1,
-				Annotations: map[string]string{
-					processedGenerationAnnotation: "1",
-					instanceIsRunningAnnotation:   "true",
-				},
+			Name:       "referent",
+			Namespace:  "default",
+			Generation: 1,
+			Annotations: map[string]string{
+				processedGenerationAnnotation: "1",
+				instanceIsRunningAnnotation:   "true",
 			},
 			Spec: func() v1alpha1.KafkaSchemaSpec {
 				s := v1alpha1.KafkaSchemaSpec{
 					SubjectName: "resolved-subject",
+
+					Project:     "test-project",
+					ServiceName: "test-service",
 				}
-				s.Project = "test-project"
-				s.ServiceName = "test-service"
 				return s
 			}(),
 			// Status.Version intentionally zero: the referent is "Ready" by
@@ -561,17 +558,16 @@ func TestKafkaSchemaReconciler(t *testing.T) {
 	t.Run("Multi-apply: dependent waits for referent", func(t *testing.T) {
 		// Referent: exists in k8s but not yet processed.
 		referent := &v1alpha1.KafkaSchema{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:       "referent",
-				Namespace:  "default",
-				Generation: 1,
-			},
+			Name:       "referent",
+			Namespace:  "default",
+			Generation: 1,
 			Spec: func() v1alpha1.KafkaSchemaSpec {
 				s := v1alpha1.KafkaSchemaSpec{
 					SubjectName: "resolved-subject",
+
+					Project:     "test-project",
+					ServiceName: "test-service",
 				}
-				s.Project = "test-project"
-				s.ServiceName = "test-service"
 				return s
 			}(),
 		}
@@ -590,7 +586,7 @@ func TestKafkaSchemaReconciler(t *testing.T) {
 
 		// dependent reconciles before the referent is Ready.
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{Name: dependent.Name, Namespace: dependent.Namespace},
+			Name: dependent.Name, Namespace: dependent.Namespace,
 		})
 		require.NoError(t, err)
 		require.Equal(t, ctrlruntime.Result{RequeueAfter: requeueTimeout}, res, "dependent must soft-requeue while referent is not Ready")
@@ -641,7 +637,7 @@ func TestKafkaSchemaReconciler(t *testing.T) {
 			Return(&kafkaschemaregistry.ServiceSchemaRegistrySubjectVersionGetOut{Id: 99, Version: 1}, nil).Once()
 
 		res, err = r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{Name: dependent.Name, Namespace: dependent.Namespace},
+			Name: dependent.Name, Namespace: dependent.Namespace,
 		})
 		require.NoError(t, err)
 		require.Equal(t, ctrlruntime.Result{RequeueAfter: requeueTimeout}, res)
@@ -654,21 +650,20 @@ func TestKafkaSchemaReconciler(t *testing.T) {
 
 	t.Run("Re-POSTs when a kafkaSchemaRef referent advances to a new version", func(t *testing.T) {
 		referent := &v1alpha1.KafkaSchema{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:       "referent",
-				Namespace:  "default",
-				Generation: 1,
-				Annotations: map[string]string{
-					processedGenerationAnnotation: "1",
-					instanceIsRunningAnnotation:   "true",
-				},
+			Name:       "referent",
+			Namespace:  "default",
+			Generation: 1,
+			Annotations: map[string]string{
+				processedGenerationAnnotation: "1",
+				instanceIsRunningAnnotation:   "true",
 			},
 			Spec: func() v1alpha1.KafkaSchemaSpec {
 				s := v1alpha1.KafkaSchemaSpec{
 					SubjectName: "resolved-subject",
+
+					Project:     "test-project",
+					ServiceName: "test-service",
 				}
-				s.Project = "test-project"
-				s.ServiceName = "test-service"
 				return s
 			}(),
 			// Referent has advanced to version 2.
@@ -850,10 +845,8 @@ func TestKafkaSchemaReconciler(t *testing.T) {
 		referent.DeletionTimestamp = &now
 
 		dependent := &v1alpha1.KafkaSchema{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "dependent",
-				Namespace: referent.Namespace,
-			},
+			Name:      "dependent",
+			Namespace: referent.Namespace,
 			Spec: v1alpha1.KafkaSchemaSpec{
 				References: []v1alpha1.SchemaReference{
 					{Name: "common.proto", KafkaSchemaRef: &v1alpha1.LocalKafkaSchemaRef{Name: referent.Name}},
@@ -891,10 +884,8 @@ func runKafkaSchemaScenario(
 	objects := append([]client.Object{schema}, additionalObjects...)
 	r := setupKafkaSchemaReconciler(t, avn, objects...)
 	res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      schema.Name,
-			Namespace: schema.Namespace,
-		},
+		Name:      schema.Name,
+		Namespace: schema.Namespace,
 	})
 	return r, res, err
 }
@@ -947,10 +938,10 @@ func TestFindKafkaSchemasReferencing(t *testing.T) {
 	require.NoError(t, v1alpha1.AddToScheme(scheme))
 
 	target := &v1alpha1.KafkaSchema{
-		ObjectMeta: metav1.ObjectMeta{Name: "target", Namespace: "default"},
+		Name: "target", Namespace: "default",
 	}
 	dependent := &v1alpha1.KafkaSchema{
-		ObjectMeta: metav1.ObjectMeta{Name: "dependent", Namespace: "default"},
+		Name: "dependent", Namespace: "default",
 		Spec: v1alpha1.KafkaSchemaSpec{
 			References: []v1alpha1.SchemaReference{
 				{Name: "common.proto", KafkaSchemaRef: &v1alpha1.LocalKafkaSchemaRef{Name: "target"}},
@@ -958,7 +949,7 @@ func TestFindKafkaSchemasReferencing(t *testing.T) {
 		},
 	}
 	unrelated := &v1alpha1.KafkaSchema{
-		ObjectMeta: metav1.ObjectMeta{Name: "unrelated", Namespace: "default"},
+		Name: "unrelated", Namespace: "default",
 		Spec: v1alpha1.KafkaSchemaSpec{
 			References: []v1alpha1.SchemaReference{
 				{Name: "other.proto", Subject: "other-subject", Version: 1},
@@ -967,7 +958,7 @@ func TestFindKafkaSchemasReferencing(t *testing.T) {
 	}
 	// Same name in a different namespace must not be enqueued.
 	otherNs := &v1alpha1.KafkaSchema{
-		ObjectMeta: metav1.ObjectMeta{Name: "cross-ns-dependent", Namespace: "elsewhere"},
+		Name: "cross-ns-dependent", Namespace: "elsewhere",
 		Spec: v1alpha1.KafkaSchemaSpec{
 			References: []v1alpha1.SchemaReference{
 				{Name: "common.proto", KafkaSchemaRef: &v1alpha1.LocalKafkaSchemaRef{Name: "target"}},
@@ -1333,7 +1324,7 @@ func TestResolveReferences(t *testing.T) {
 
 	dependent := func() *v1alpha1.KafkaSchema {
 		return &v1alpha1.KafkaSchema{
-			ObjectMeta: metav1.ObjectMeta{Name: "dependent", Namespace: "default"},
+			Name: "dependent", Namespace: "default",
 			Spec: v1alpha1.KafkaSchemaSpec{
 				References: []v1alpha1.SchemaReference{
 					{Name: "common.proto", KafkaSchemaRef: &v1alpha1.LocalKafkaSchemaRef{Name: "referent"}},
@@ -1355,8 +1346,8 @@ func TestResolveReferences(t *testing.T) {
 
 	t.Run("referent with zero Status.Version surfaces as errPreconditionNotMet", func(t *testing.T) {
 		referent := &v1alpha1.KafkaSchema{
-			ObjectMeta: metav1.ObjectMeta{Name: "referent", Namespace: "default"},
-			Spec:       v1alpha1.KafkaSchemaSpec{SubjectName: "resolved-subject"},
+			Name: "referent", Namespace: "default",
+			Spec: v1alpha1.KafkaSchemaSpec{SubjectName: "resolved-subject"},
 			// Status.Version intentionally zero.
 		}
 		c := &KafkaSchemaController{
@@ -1370,9 +1361,9 @@ func TestResolveReferences(t *testing.T) {
 
 	t.Run("resolved kafkaSchemaRef carries referent's spec subject and status version", func(t *testing.T) {
 		referent := &v1alpha1.KafkaSchema{
-			ObjectMeta: metav1.ObjectMeta{Name: "referent", Namespace: "default"},
-			Spec:       v1alpha1.KafkaSchemaSpec{SubjectName: "resolved-subject"},
-			Status:     v1alpha1.KafkaSchemaStatus{Version: 7},
+			Name: "referent", Namespace: "default",
+			Spec:   v1alpha1.KafkaSchemaSpec{SubjectName: "resolved-subject"},
+			Status: v1alpha1.KafkaSchemaStatus{Version: 7},
 		}
 		c := &KafkaSchemaController{
 			Client: fake.NewClientBuilder().WithScheme(scheme).WithObjects(dependent(), referent).Build(),
@@ -1391,7 +1382,7 @@ func TestKafkaSchemaVersionChangedPredicate(t *testing.T) {
 	pred := kafkaSchemaVersionChangedPredicate()
 
 	base := &v1alpha1.KafkaSchema{
-		ObjectMeta: metav1.ObjectMeta{Name: "s", Namespace: "default", Generation: 1},
+		Name: "s", Namespace: "default", Generation: 1,
 		Status: v1alpha1.KafkaSchemaStatus{
 			Version: 1,
 			Conditions: []metav1.Condition{

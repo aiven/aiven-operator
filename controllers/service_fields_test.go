@@ -18,24 +18,22 @@ import (
 // fullSpec sets every owned field.
 func fullSpec() *v1alpha1.ServiceCommonSpec {
 	return &v1alpha1.ServiceCommonSpec{
-		BaseServiceFields: v1alpha1.BaseServiceFields{
-			Plan:                  "startup-4",
-			CloudName:             "google-europe-west1",
-			ProjectVPCID:          new("vpc-1"),
-			MaintenanceWindowDow:  service.DowTypeMonday,
-			MaintenanceWindowTime: "10:00:00",
-			TerminationProtection: new(true),
-			Powered:               new(true),
-			Tags:                  map[string]string{"env": "test"},
-			TechnicalEmails:       []v1alpha1.ServiceTechEmail{{Email: "a@example.com"}, {Email: "b@example.com"}},
-		},
-		DiskSpace: "100GiB",
+		Plan:                  "startup-4",
+		CloudName:             "google-europe-west1",
+		ProjectVPCID:          new("vpc-1"),
+		MaintenanceWindowDow:  service.DowTypeMonday,
+		MaintenanceWindowTime: "10:00:00",
+		TerminationProtection: new(true),
+		Powered:               new(true),
+		Tags:                  map[string]string{"env": "test"},
+		TechnicalEmails:       []v1alpha1.ServiceTechEmail{{Email: "a@example.com"}, {Email: "b@example.com"}},
+		DiskSpace:             "100GiB",
 	}
 }
 
 // minimalSpec has only the required plan; powered is CRD-defaulted, everything else is unmanaged.
 func minimalSpec() *v1alpha1.ServiceCommonSpec {
-	return &v1alpha1.ServiceCommonSpec{BaseServiceFields: v1alpha1.BaseServiceFields{Plan: "startup-4"}}
+	return &v1alpha1.ServiceCommonSpec{Plan: "startup-4"}
 }
 
 // desired wraps spec with its projectVpcId as the resolved VPC ID.
