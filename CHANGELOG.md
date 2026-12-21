@@ -2,6 +2,8 @@
 
 ## [MAJOR.MINOR.PATCH] - YYYY-MM-DD
 
+- Fix `ConnectionPool` waiting forever for its database on PostgreSQL services with many databases,
+  where the service response does not list every database
 - `Grafana`, `Valkey`, `Flink`, `OpenSearch`, `Clickhouse`, `KafkaConnect`, `MySQL`, `Kafka` and `PostgreSQL` no longer take over an existing Aiven
   service of another type with the same name. The resource reports an `Error` condition naming both types and retries until
   the name is free, and deleting it leaves that service at Aiven untouched
