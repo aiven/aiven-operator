@@ -26,16 +26,35 @@ spec:
 
 ### Step 2: Delete the Kubernetes Resource
 
-Now you can safely delete the Kubernetes resource:
+Delete the Kubernetes resource. This also deletes the connection Secret; to keep it, add `--cascade=orphan` (see [Connection Secret](#connection-secret)):
 
 ```bash
 kubectl delete postgresql my-database -n my-namespace
+# or, to keep the connection Secret:
+kubectl delete postgresql my-database -n my-namespace --cascade=orphan
 ```
 
 The Kubernetes resource is deleted, but the Aiven service remains intact and continues running.
 
 !!! note "Validating webhooks still apply"
     The deletion policy does not bypass the validating webhooks. With webhooks enabled, `kubectl delete` is rejected for a service with `terminationProtection: true`, and for a `Project` without `accountId` that has an open balance, even under `Orphan`. Set `terminationProtection: false` (or clear the balance) first.
+
+## Connection Secret
+
+`Orphan` keeps only the Aiven resource. The connection Secret is owned by the Kubernetes resource, so Kubernetes deletes it along with that resource, and workloads that read it lose the credentials. Re-creating the resource adopts the Aiven resource and publishes the Secret again, except, for example, when the service is powered off, or for a `ClickhouseUser` without `connInfoSecretSource`, which gets a Secret without the password because the Aiven API does not return it.
+
+Re-creating the resource also applies its spec to the live Aiven resource, reverting changes made outside Kubernetes in the meantime, unless it is a service with the `controllers.aiven.io/management-policy: CreateOnly` annotation (see [Management Policy](management-policy.md)).
+
+To keep the Secret as well, delete the resource with orphan propagation, so Kubernetes removes the owner reference instead of deleting the Secret:
+
+```bash
+kubectl delete postgresql my-database -n my-namespace --cascade=orphan
+```
+
+!!! warning "`--cascade=orphan` alone does not keep the Aiven resource"
+    `--cascade=orphan` keeps only the Secret. Without the [`Orphan` annotation](#step-1-add-the-annotation), the operator still deletes the Aiven resource.
+
+With Argo CD, which prunes with foreground propagation by default, add `PrunePropagationPolicy=orphan` to the Application's `syncPolicy.syncOptions`.
 
 ## Termination protection set in the Console
 
