@@ -53,7 +53,8 @@ To keep the Secret as well, delete the resource with orphan propagation, so Kube
 kubectl delete postgresql my-database -n my-namespace --cascade=orphan
 ```
 
-`--cascade=orphan` on its own keeps only the Secret: without the `Orphan` annotation, the operator still deletes the Aiven resource.
+!!! warning "`--cascade=orphan` alone does not keep the Aiven resource"
+    `--cascade=orphan` keeps only the Secret. Without the [`Orphan` annotation](#step-1-add-the-annotation), the operator still deletes the Aiven resource.
 
 With Argo CD, which prunes with foreground propagation by default, add `PrunePropagationPolicy=orphan` to the Application's `syncPolicy.syncOptions`.
 
