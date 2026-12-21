@@ -26,17 +26,15 @@ spec:
 
 ### Step 2: Delete the Kubernetes Resource
 
-Now you can safely delete the Kubernetes resource:
+Delete the Kubernetes resource. This also deletes the connection Secret; to keep it, add `--cascade=orphan` (see [Connection Secret](#connection-secret)):
 
 ```bash
 kubectl delete postgresql my-database -n my-namespace
-```
-
-The Kubernetes resource is deleted, but the Aiven service remains intact and continues running. Kubernetes also deletes the connection Secret. To keep it, delete with orphan propagation instead (see [Connection Secret](#connection-secret)):
-
-```bash
+# or, to keep the connection Secret:
 kubectl delete postgresql my-database -n my-namespace --cascade=orphan
 ```
+
+The Kubernetes resource is deleted, but the Aiven service remains intact and continues running.
 
 !!! note "Validating webhooks still apply"
     The deletion policy does not bypass the validating webhooks. With webhooks enabled, `kubectl delete` is rejected for a service with `terminationProtection: true`, and for a `Project` without `accountId` that has an open balance, even under `Orphan`. Set `terminationProtection: false` (or clear the balance) first.
