@@ -118,7 +118,7 @@ This resource uses the following API operations, and for each operation, _any_ o
       maintenanceWindowTime: 23:00:00
     
       userConfig:
-        clickhouse_version: "25.3"
+        clickhouse_version: "26.3"
     
     ---
     

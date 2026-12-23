@@ -41,7 +41,7 @@ spec:
   plan: startup-v2-16
 
   userConfig:
-    clickhouse_version: "25.3"
+    clickhouse_version: "26.3"
 
 ---
 
