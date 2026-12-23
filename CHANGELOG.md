@@ -2,6 +2,8 @@
 
 ## [MAJOR.MINOR.PATCH] - YYYY-MM-DD
 
+## v0.52.0 - 2026-12-23
+
 - Fix `ConnectionPool` waiting forever for its database on PostgreSQL services with many databases,
   where the service response does not list every database
 - Uninstalling the `aiven-operator-crds` Helm chart, or upgrading it to a version without a kind, now keeps the
@@ -17,9 +19,10 @@
   after a failed update had granted part of them: deletion now revokes the last attempted grants as well
   as those in `spec`, and an update revokes the privileges a failed one granted. A grantee or role that
   no longer exists no longer stops the others from being revoked
-- An update that fails with "not found" from Aiven (for example, a `ClickhouseUser` whose service is gone)
-  now reports a Warning event and an `Error` condition and retries with backoff, instead of retrying every
-  10 seconds with no warning.
+- An update that fails with "not found" from Aiven now reports a Warning event and an `Error` condition and
+  retries with backoff, instead of retrying every 10 seconds with no warning
+- `MySQL`, `PostgreSQL`: a migration reported as `MigrationFailed` no longer turns into `MigrationComplete=True`
+  once Aiven stops reporting it, so `deleteAfterMigration` no longer deletes its credentials Secret
 - Fix `ServiceUser`, `ConnectionPool` and `ServiceUserRotation` publishing `<redacted>` passwords and Kafka
   access keys once Aiven stops returning service user secrets by default (from 1 March 2027). The operator
   now asks for them explicitly, so its Aiven token needs a role that can read service user credentials
@@ -79,8 +82,6 @@
   of deleting the service at Aiven. Remove the annotation to delete the service, or set it to `Orphan` to keep it
 - `PostgreSQL`: a rejected `pg_version` upgrade check now reports why Aiven rejected it, instead of an
   empty result
-- `MySQL`, `PostgreSQL`: a migration reported as `MigrationFailed` no longer turns into `MigrationComplete=True`
-  once Aiven stops reporting it, so `deleteAfterMigration` no longer deletes its credentials Secret
 - Add `ServiceUser` field `accessControl.valkeyAclDatabases`, type `array`: Database ids the user can access
 - Change `Grafana` field `userConfig.dashboard_previews_enabled`: deprecated
 - Change `Grafana` field `userConfig.dashboard_scenes_enabled`: deprecated
