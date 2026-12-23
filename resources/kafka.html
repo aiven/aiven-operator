@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="./grafana.html">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.2">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.ebb7f775.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -61,7 +65,7 @@
     
       <link rel="stylesheet" href="../stylesheets/branding.css">
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -4246,7 +4250,10 @@
     
     <a href="https://github.com/aiven/aiven-operator/raw/main/docs/docs/resources/kafka.md" title="View source of this page" class="md-content__button md-icon">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
     </a>
   
 
@@ -4510,7 +4517,7 @@ See the <a href="https://aiven.io/docs/platform/howto/manage-permissions">Aiven 
 <li><a href="#spec.userConfig.kafka_connect_config-property" name="spec.userConfig.kafka_connect_config-property"><code>kafka_connect_config</code></a> (object). Kafka Connect configuration values. See below for <a href="#spec.userConfig.kafka_connect_config">nested schema</a>.</li>
 <li><a href="#spec.userConfig.kafka_connect_plugin_versions-property" name="spec.userConfig.kafka_connect_plugin_versions-property"><code>kafka_connect_plugin_versions</code></a> (array of objects). The plugin selected by the user. See below for <a href="#spec.userConfig.kafka_connect_plugin_versions">nested schema</a>.</li>
 <li><a href="#spec.userConfig.kafka_connect_secret_providers-property" name="spec.userConfig.kafka_connect_secret_providers-property"><code>kafka_connect_secret_providers</code></a>. See below for } (array of objects). Configure external secret providers in order to reference external secrets in connector configuration. Currently Hashicorp Vault (provider: vault, auth_method: token) and AWS Secrets Manager (provider: aws, auth_method: credentials) are supported. Secrets can be referenced in connector config with ${<provider_name>:<secret_path>:<key_name><a href="#spec.userConfig.kafka_connect_secret_providers">nested schema</a>.</li>
-<li><a href="#spec.userConfig.kafka_diskless-property" name="spec.userConfig.kafka_diskless-property"><code>kafka_diskless</code></a> (object). Kafka Diskless configuration values. See below for <a href="#spec.userConfig.kafka_diskless">nested schema</a>.</li>
+<li><a href="#spec.userConfig.kafka_diskless-property" name="spec.userConfig.kafka_diskless-property"><code>kafka_diskless</code></a> (object). When omitted on a new Inkless service, Diskless is enabled by default if the plan, project, cloud, Kafka version and node quota allow it. Set <code>enabled</code> explicitly to override. See below for <a href="#spec.userConfig.kafka_diskless">nested schema</a>.</li>
 <li><a href="#spec.userConfig.kafka_rest-property" name="spec.userConfig.kafka_rest-property"><code>kafka_rest</code></a> (boolean). Enable Kafka-REST service.</li>
 <li><a href="#spec.userConfig.kafka_rest_authorization-property" name="spec.userConfig.kafka_rest_authorization-property"><code>kafka_rest_authorization</code></a> (boolean). Enable authorization in Kafka-REST service.</li>
 <li><a href="#spec.userConfig.kafka_rest_config-property" name="spec.userConfig.kafka_rest_config-property"><code>kafka_rest_config</code></a> (object). Kafka REST configuration. See below for <a href="#spec.userConfig.kafka_rest_config">nested schema</a>.</li>
@@ -4624,8 +4631,10 @@ See the <a href="https://aiven.io/docs/platform/howto/manage-permissions">Aiven 
 <li><a href="#spec.userConfig.kafka.producer_purgatory_purge_interval_requests-property" name="spec.userConfig.kafka.producer_purgatory_purge_interval_requests-property"><code>producer_purgatory_purge_interval_requests</code></a> (integer, Minimum: 10, Maximum: 10000). The purge interval (in number of requests) of the producer request purgatory (Default: 1000).</li>
 <li><a href="#spec.userConfig.kafka.replica_fetch_max_bytes-property" name="spec.userConfig.kafka.replica_fetch_max_bytes-property"><code>replica_fetch_max_bytes</code></a> (integer, Minimum: 1048576, Maximum: 104857600). The number of bytes of messages to attempt to fetch for each partition . This is not an absolute maximum, if the first record batch in the first non-empty partition of the fetch is larger than this value, the record batch will still be returned to ensure that progress can be made. (Default: 1048576 bytes (1 mebibytes)).</li>
 <li><a href="#spec.userConfig.kafka.replica_fetch_response_max_bytes-property" name="spec.userConfig.kafka.replica_fetch_response_max_bytes-property"><code>replica_fetch_response_max_bytes</code></a> (integer, Minimum: 10485760, Maximum: 1048576000). Maximum bytes expected for the entire fetch response. Records are fetched in batches, and if the first record batch in the first non-empty partition of the fetch is larger than this value, the record batch will still be returned to ensure that progress can be made. As such, this is not an absolute maximum. (Default: 10485760 bytes (10 mebibytes)).</li>
-<li><a href="#spec.userConfig.kafka.sasl_oauthbearer_expected_audience-property" name="spec.userConfig.kafka.sasl_oauthbearer_expected_audience-property"><code>sasl_oauthbearer_expected_audience</code></a> (string, Pattern: <code>^[^\r\n]*$</code>, MaxLength: 128). The (optional) comma-delimited setting for the broker to use to verify that the JWT was issued for one of the expected audiences. (Default: null).</li>
-<li><a href="#spec.userConfig.kafka.sasl_oauthbearer_expected_issuer-property" name="spec.userConfig.kafka.sasl_oauthbearer_expected_issuer-property"><code>sasl_oauthbearer_expected_issuer</code></a> (string, Pattern: <code>^[^\r\n]*$</code>, MaxLength: 128). Optional setting for the broker to use to verify that the JWT was created by the expected issuer.(Default: null).</li>
+<li><a href="#spec.userConfig.kafka.sasl_oauthbearer_allow_unverified_audience-property" name="spec.userConfig.kafka.sasl_oauthbearer_allow_unverified_audience-property"><code>sasl_oauthbearer_allow_unverified_audience</code></a> (boolean). Accept tokens whatever their audience when sasl_oauthbearer_expected_audience is not set. Either this or sasl_oauthbearer_expected_audience is required when sasl_oauthbearer_jwks_endpoint_url is set. Apache Kafka only has this option from version 4.4: before that, the audience is not verified unless sasl_oauthbearer_expected_audience is set (Default: false).</li>
+<li><a href="#spec.userConfig.kafka.sasl_oauthbearer_allow_unverified_issuer-property" name="spec.userConfig.kafka.sasl_oauthbearer_allow_unverified_issuer-property"><code>sasl_oauthbearer_allow_unverified_issuer</code></a> (boolean). Accept tokens whatever their issuer when sasl_oauthbearer_expected_issuer is not set. Either this or sasl_oauthbearer_expected_issuer is required when sasl_oauthbearer_jwks_endpoint_url is set. Apache Kafka only has this option from version 4.4: before that, the issuer is not verified unless sasl_oauthbearer_expected_issuer is set (Default: false).</li>
+<li><a href="#spec.userConfig.kafka.sasl_oauthbearer_expected_audience-property" name="spec.userConfig.kafka.sasl_oauthbearer_expected_audience-property"><code>sasl_oauthbearer_expected_audience</code></a> (string, Pattern: <code>^[^\r\n]*$</code>, MaxLength: 128). The comma-delimited setting for the broker to use to verify that the JWT was issued for one of the expected audiences.</li>
+<li><a href="#spec.userConfig.kafka.sasl_oauthbearer_expected_issuer-property" name="spec.userConfig.kafka.sasl_oauthbearer_expected_issuer-property"><code>sasl_oauthbearer_expected_issuer</code></a> (string, Pattern: <code>^[^\r\n]*$</code>, MaxLength: 128). The broker uses this setting to verify that the JWT was created by the expected issuer.</li>
 <li><a href="#spec.userConfig.kafka.sasl_oauthbearer_jwks_endpoint_url-property" name="spec.userConfig.kafka.sasl_oauthbearer_jwks_endpoint_url-property"><code>sasl_oauthbearer_jwks_endpoint_url</code></a> (string, MaxLength: 2048). OIDC JWKS endpoint URL. By setting this the SASL SSL OAuth2/OIDC authentication is enabled. See also other options for SASL OAuth2/OIDC. (Default: null).</li>
 <li><a href="#spec.userConfig.kafka.sasl_oauthbearer_sub_claim_name-property" name="spec.userConfig.kafka.sasl_oauthbearer_sub_claim_name-property"><code>sasl_oauthbearer_sub_claim_name</code></a> (string, Pattern: <code>^[^\r\n]*\S[^\r\n]*$</code>, MaxLength: 128). Name of the scope from which to extract the subject claim from the JWT.(Default: sub).</li>
 <li><a href="#spec.userConfig.kafka.socket_request_max_bytes-property" name="spec.userConfig.kafka.socket_request_max_bytes-property"><code>socket_request_max_bytes</code></a> (integer, Minimum: 10485760, Maximum: 209715200). The maximum number of bytes in a socket request (Default: 104857600 bytes).</li>
@@ -4747,7 +4756,7 @@ See the <a href="https://aiven.io/docs/platform/howto/manage-permissions">Aiven 
 </ul>
 <h3 id="spec.userConfig.kafka_diskless">kafka_diskless<a class="headerlink" href="#spec.userConfig.kafka_diskless" title="Permanent link">&para;</a></h3>
 <p><em>Appears on <a href="#spec.userConfig"><code>spec.userConfig</code></a>.</em></p>
-<p>Kafka Diskless configuration values.</p>
+<p>When omitted on a new Inkless service, Diskless is enabled by default if the plan, project, cloud, Kafka version and node quota allow it. Set <code>enabled</code> explicitly to override.</p>
 <p><strong>Required</strong></p>
 <ul>
 <li><a href="#spec.userConfig.kafka_diskless.enabled-property" name="spec.userConfig.kafka_diskless.enabled-property"><code>enabled</code></a> (boolean). Whether to enable the Diskless functionality.</li>
@@ -4966,7 +4975,8 @@ See the <a href="https://aiven.io/docs/platform/howto/manage-permissions">Aiven 
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.top","navigation.footer","navigation.tabs","navigation.tracking","navigation.sections","content.code.copy","content.code.annotate","content.action.view","content.tabs.link"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
       
     
   </body>

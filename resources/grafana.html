@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="./flink.html">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.2">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.ebb7f775.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -61,7 +65,7 @@
     
       <link rel="stylesheet" href="../stylesheets/branding.css">
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -3966,7 +3970,10 @@
     
     <a href="https://github.com/aiven/aiven-operator/raw/main/docs/docs/resources/grafana.md" title="View source of this page" class="md-content__button md-icon">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
     </a>
   
 
@@ -4234,7 +4241,7 @@ See the <a href="https://aiven.io/docs/platform/howto/manage-permissions">Aiven 
 <li><a href="#spec.userConfig.auth_google-property" name="spec.userConfig.auth_google-property"><code>auth_google</code></a> (object). Google Auth integration. See below for <a href="#spec.userConfig.auth_google">nested schema</a>.</li>
 <li><a href="#spec.userConfig.cookie_samesite-property" name="spec.userConfig.cookie_samesite-property"><code>cookie_samesite</code></a> (string, Enum: <code>lax</code>, <code>none</code>, <code>strict</code>). Cookie SameSite attribute: <code>strict</code> prevents sending cookie for cross-site requests, effectively disabling direct linking from other sites to Grafana. <code>lax</code> is the default value.</li>
 <li><a href="#spec.userConfig.custom_domain-property" name="spec.userConfig.custom_domain-property"><code>custom_domain</code></a> (string, MaxLength: 255). Serve the web frontend using a custom CNAME pointing to the Aiven DNS name. When you set a custom domain for a service deployed in a VPC, the service certificate is only created for the public-* hostname and the custom domain.</li>
-<li><a href="#spec.userConfig.dashboard_previews_enabled-property" name="spec.userConfig.dashboard_previews_enabled-property"><code>dashboard_previews_enabled</code></a> (boolean). DEPRECATED: dashboard previews were removed from Grafana upstream, so this setting no longer enables browsing of dashboards in grid (pictures) mode. On Grafana 11 and 12 it only enables the bundled image renderer plugin, which is not shipped with Grafana 13 and onward.</li>
+<li><a href="#spec.userConfig.dashboard_previews_enabled-property" name="spec.userConfig.dashboard_previews_enabled-property"><code>dashboard_previews_enabled</code></a> (boolean). DEPRECATED: setting has no effect. Dashboard previews were removed from Grafana upstream, and Aiven for Grafana no longer ships the image renderer plugin that this setting used to enable.</li>
 <li><a href="#spec.userConfig.dashboard_scenes_enabled-property" name="spec.userConfig.dashboard_scenes_enabled-property"><code>dashboard_scenes_enabled</code></a> (boolean). DEPRECATED: setting has no effect with Grafana 11 and onward. Grafana renders dashboards with the Scenes Library by default.</li>
 <li><a href="#spec.userConfig.dashboards_min_refresh_interval-property" name="spec.userConfig.dashboards_min_refresh_interval-property"><code>dashboards_min_refresh_interval</code></a> (string, Pattern: <code>^[0-9]+(ms|s|m|h|d)$</code>, MaxLength: 16). Signed sequence of decimal numbers, followed by a unit suffix (ms, s, m, h, d), e.g. 30s, 1h.</li>
 <li><a href="#spec.userConfig.dashboards_versions_to_keep-property" name="spec.userConfig.dashboards_versions_to_keep-property"><code>dashboards_versions_to_keep</code></a> (integer, Minimum: 1, Maximum: 100). Dashboard versions to keep per dashboard.</li>
@@ -4245,7 +4252,7 @@ See the <a href="https://aiven.io/docs/platform/howto/manage-permissions">Aiven 
 <li><a href="#spec.userConfig.editors_can_admin-property" name="spec.userConfig.editors_can_admin-property"><code>editors_can_admin</code></a> (boolean). Editors can manage folders, teams and dashboards created by them.</li>
 <li><a href="#spec.userConfig.external_image_storage-property" name="spec.userConfig.external_image_storage-property"><code>external_image_storage</code></a> (object). External image store settings. See below for <a href="#spec.userConfig.external_image_storage">nested schema</a>.</li>
 <li><a href="#spec.userConfig.google_analytics_ua_id-property" name="spec.userConfig.google_analytics_ua_id-property"><code>google_analytics_ua_id</code></a> (string, Pattern: <code>^(G|UA|YT|MO)-[a-zA-Z0-9-]+$</code>, MaxLength: 64). Google Analytics ID.</li>
-<li><a href="#spec.userConfig.grafana_version-property" name="spec.userConfig.grafana_version-property"><code>grafana_version</code></a> (string). Available versions: <code>11</code>, <code>12</code>. Newer versions may also be available.
+<li><a href="#spec.userConfig.grafana_version-property" name="spec.userConfig.grafana_version-property"><code>grafana_version</code></a> (string). Available versions: <code>11</code>, <code>12</code>, <code>13</code>. Newer versions may also be available.
     Grafana major version.</li>
 <li><a href="#spec.userConfig.ip_filter-property" name="spec.userConfig.ip_filter-property"><code>ip_filter</code></a> (array of objects, MaxItems: 8000). Allow incoming connections from CIDR address block, e.g. <code>10.20.0.0/16</code>. See below for <a href="#spec.userConfig.ip_filter">nested schema</a>.</li>
 <li><a href="#spec.userConfig.metrics_disable_total_stats-property" name="spec.userConfig.metrics_disable_total_stats-property"><code>metrics_disable_total_stats</code></a> (boolean). Do not collect the grafana_stat_total_* and grafana_stat_totals_* metrics, which require periodic database queries. Defaults to true, unless metrics_enabled is set.</li>
@@ -4281,6 +4288,8 @@ See the <a href="https://aiven.io/docs/platform/howto/manage-permissions">Aiven 
 <li><a href="#spec.userConfig.auth_azuread.allow_sign_up-property" name="spec.userConfig.auth_azuread.allow_sign_up-property"><code>allow_sign_up</code></a> (boolean). Automatically sign-up users on successful sign-in.</li>
 <li><a href="#spec.userConfig.auth_azuread.allowed_domains-property" name="spec.userConfig.auth_azuread.allowed_domains-property"><code>allowed_domains</code></a> (array of strings, MaxItems: 50). Allowed domains.</li>
 <li><a href="#spec.userConfig.auth_azuread.allowed_groups-property" name="spec.userConfig.auth_azuread.allowed_groups-property"><code>allowed_groups</code></a> (array of strings, MaxItems: 50). Require users to belong to one of given groups.</li>
+<li><a href="#spec.userConfig.auth_azuread.org_mapping-property" name="spec.userConfig.auth_azuread.org_mapping-property"><code>org_mapping</code></a> (array of strings, MaxItems: 50). Map Azure AD groups to Grafana organizations and roles. Each entry is <group object ID>:<organization ID>:<role>. Use * as the group to match all users, or as the organization to match all organizations. The role defaults to Viewer. Users matching at least one entry are removed from organizations they are not mapped to.</li>
+<li><a href="#spec.userConfig.auth_azuread.skip_org_role_sync-property" name="spec.userConfig.auth_azuread.skip_org_role_sync-property"><code>skip_org_role_sync</code></a> (boolean). Stop automatically syncing user organizations and roles at sign-in.</li>
 </ul>
 <h3 id="spec.userConfig.auth_generic_oauth">auth_generic_oauth<a class="headerlink" href="#spec.userConfig.auth_generic_oauth" title="Permanent link">&para;</a></h3>
 <p><em>Appears on <a href="#spec.userConfig"><code>spec.userConfig</code></a>.</em></p>
@@ -4534,7 +4543,8 @@ See the <a href="https://aiven.io/docs/platform/howto/manage-permissions">Aiven 
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.top","navigation.footer","navigation.tabs","navigation.tracking","navigation.sections","content.code.copy","content.code.annotate","content.action.view","content.tabs.link"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
       
     
   </body>

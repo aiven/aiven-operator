@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="./token-management.html">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.2">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.ebb7f775.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -61,7 +65,7 @@
     
       <link rel="stylesheet" href="../stylesheets/branding.css">
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -810,6 +814,28 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connection-secret" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Connection Secret
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#termination-protection-set-in-the-console" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Termination protection set in the Console
+      </span>
+    </span>
+  </a>
   
 </li>
       
@@ -3521,6 +3547,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#connection-secret" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Connection Secret
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#termination-protection-set-in-the-console" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Termination protection set in the Console
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3544,7 +3592,10 @@
     
     <a href="https://github.com/aiven/aiven-operator/raw/main/docs/docs/guides/deletion-policy.md" title="View source of this page" class="md-content__button md-icon">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
     </a>
   
 
@@ -3567,10 +3618,29 @@
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="c1"># ... existing configuration</span>
 </code></pre></div>
 <h3 id="step-2-delete-the-kubernetes-resource">Step 2: Delete the Kubernetes Resource<a class="headerlink" href="#step-2-delete-the-kubernetes-resource" title="Permanent link">&para;</a></h3>
-<p>Now you can safely delete the Kubernetes resource:</p>
+<p>Delete the Kubernetes resource. This also deletes the connection Secret; to keep it, add <code>--cascade=orphan</code> (see <a href="#connection-secret">Connection Secret</a>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>postgresql<span class="w"> </span>my-database<span class="w"> </span>-n<span class="w"> </span>my-namespace
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># or, to keep the connection Secret:</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>postgresql<span class="w"> </span>my-database<span class="w"> </span>-n<span class="w"> </span>my-namespace<span class="w"> </span>--cascade<span class="o">=</span>orphan
 </code></pre></div>
 <p>The Kubernetes resource is deleted, but the Aiven service remains intact and continues running.</p>
+<div class="admonition note">
+<p class="admonition-title">Validating webhooks still apply</p>
+<p>The deletion policy does not bypass the validating webhooks. With webhooks enabled, <code>kubectl delete</code> is rejected for a service with <code>terminationProtection: true</code>, and for a <code>Project</code> without <code>accountId</code> that has an open balance, even under <code>Orphan</code>. Set <code>terminationProtection: false</code> (or clear the balance) first.</p>
+</div>
+<h2 id="connection-secret">Connection Secret<a class="headerlink" href="#connection-secret" title="Permanent link">&para;</a></h2>
+<p><code>Orphan</code> keeps only the Aiven resource. The connection Secret is owned by the Kubernetes resource, so Kubernetes deletes it along with that resource, and workloads that read it lose the credentials. Re-creating the resource adopts the Aiven resource and publishes the Secret again, except, for example, when the service is powered off, or for a <code>ClickhouseUser</code> without <code>connInfoSecretSource</code>, which gets a Secret without the password because the Aiven API does not return it.</p>
+<p>Re-creating the resource also applies its spec to the live Aiven resource, reverting changes made outside Kubernetes in the meantime, unless it is a service with the <code>controllers.aiven.io/management-policy: CreateOnly</code> annotation (see <a href="management-policy.html">Management Policy</a>).</p>
+<p>To keep the Secret as well, delete the resource with orphan propagation, so Kubernetes removes the owner reference instead of deleting the Secret:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>postgresql<span class="w"> </span>my-database<span class="w"> </span>-n<span class="w"> </span>my-namespace<span class="w"> </span>--cascade<span class="o">=</span>orphan
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title"><code>--cascade=orphan</code> alone does not keep the Aiven resource</p>
+<p><code>--cascade=orphan</code> keeps only the Secret. Without the <a href="#step-1-add-the-annotation"><code>Orphan</code> annotation</a>, the operator still deletes the Aiven resource.</p>
+</div>
+<p>With Argo CD, which prunes with foreground propagation by default, add <code>PrunePropagationPolicy=orphan</code> to the Application's <code>syncPolicy.syncOptions</code>.</p>
+<h2 id="termination-protection-set-in-the-console">Termination protection set in the Console<a class="headerlink" href="#termination-protection-set-in-the-console" title="Permanent link">&para;</a></h2>
+<p>Only <code>spec.terminationProtection</code> blocks deletion in Kubernetes. If protection was enabled only in the Aiven Console and the spec leaves it unset, deleting the Kubernetes resource switches it off at Aiven and deletes the service. Set <code>terminationProtection: true</code> in the spec, or use <code>Orphan</code>, to keep the service.</p>
 
 
 
@@ -3681,7 +3751,8 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.top","navigation.footer","navigation.tabs","navigation.tracking","navigation.sections","content.code.copy","content.code.annotate","content.action.view","content.tabs.link"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
       
     
   </body>

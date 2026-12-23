@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="./index.html">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.2">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.ebb7f775.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -61,7 +65,7 @@
     
       <link rel="stylesheet" href="../stylesheets/branding.css">
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -3410,6 +3414,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Integration
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#e2e" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3623,6 +3638,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Integration
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#e2e" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3694,7 +3720,10 @@
     
     <a href="https://github.com/aiven/aiven-operator/raw/main/docs/docs/contributing/developer-guide.md" title="View source of this page" class="md-content__button md-icon">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
     </a>
   
 
@@ -3716,19 +3745,21 @@
 <li><a href="https://github.com/edenhill/kcat">kcat</a></li>
 <li>base64 (Note: The macOS version does not support the <code>-w0</code> flag, which may cause some tests to not work properly)</li>
 <li><a href="https://kind.sigs.k8s.io/">kind</a></li>
+<li><a href="https://taskfile.dev/installation/">Task</a></li>
 <li><a href="https://docs.trunk.io/">trunk.io</a></li>
 </ul>
 <p>Create an Aiven authentication token and an Aiven project, you'll need them in the following sections:</p>
 <ul>
 <li><code>AIVEN_TOKEN</code> — your <a href="https://aiven.io/docs/platform/howto/create_authentication_token">authentication token</a></li>
 <li><code>AIVEN_PROJECT_NAME</code> — the name of you <a href="https://aiven.io/docs/platform/howto/manage-project">Aiven project</a> to run the services in</li>
+<li><code>AIVEN_ACCOUNT_ID</code> — the ID of your Aiven account, required by the integration suite</li>
 </ul>
 <p>Optional dependencies:</p>
 <ul>
 <li><a href="https://k9scli.io/">k9s</a> — a terminal based UI to interact with our kubernetes clusters</li>
 </ul>
 <h2 id="building">Building<a class="headerlink" href="#building" title="Permanent link">&para;</a></h2>
-<p>The project uses the <code>make</code> build system. To see the available targets, run <code>make help</code>.</p>
+<p>The project uses the <code>make</code> build system and a <a href="https://taskfile.dev/">Taskfile</a>. To see the available targets, run <code>make help</code> or <code>task --list</code>.</p>
 <p>Building the operator binary:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>make<span class="w"> </span>build
 </code></pre></div>
@@ -3812,28 +3843,32 @@ PostgreSQL resources:</p>
 </ul>
 <p>See the <a href="../../../gke/index.html">GKE Development Setup</a> for detailed instructions on setting up your personal development cluster.</p>
 <h2 id="testing">Testing<a class="headerlink" href="#testing" title="Permanent link">&para;</a></h2>
-<p>For this section you'll need to set <code>export AIVEN_TOKEN=...</code> and an <code>export AIVEN_PROJECT_NAME=...</code> as well as <code>export ENABLE_WEBHOOKS=false</code> (see <a href="./developer-guide.html#prerequisites">Prerequisites</a>).</p>
+<p>For this section you'll need to set <code>export AIVEN_TOKEN=...</code> and an <code>export AIVEN_PROJECT_NAME=...</code> (see <a href="./developer-guide.html#prerequisites">Prerequisites</a>).</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>If you encounter any issues with webhooks, you have the option to disable them by running <code>export ENABLE_WEBOOKS=false</code></p>
+<p>If you encounter any issues with webhooks in a locally run operator (<code>make run</code>), you can disable them by running <code>export ENABLE_WEBHOOKS=false</code>. The envtest suite always registers its own webhooks.</p>
 </div>
 <h3 id="unit">Unit<a class="headerlink" href="#unit" title="Permanent link">&para;</a></h3>
-<p>Running all unit tests is possible by running <code>make test</code>. To run a targeted test, use <code>run=TestGrafana make test</code>.</p>
+<p>Running the unit tests, which need no Aiven access, is possible by running <code>task test:unit</code>.</p>
+<h3 id="integration">Integration<a class="headerlink" href="#integration" title="Permanent link">&para;</a></h3>
+<p>The envtest suite in <code>tests/</code> talks to the real Aiven API and needs <code>AIVEN_TOKEN</code>, <code>AIVEN_PROJECT_NAME</code> and
+<code>AIVEN_ACCOUNT_ID</code>. Every test file has a build tag: pass <code>suite</code> for the shared setup and a group tag such as <code>kafka</code> or <code>grafana</code>
+to select tests. Run <code>make test-tag tag=grafana</code> for the Grafana group, or
+<code>task test -- -tags=suite,grafana '-run=^TestGrafana$'</code> to run only <code>TestGrafana</code>.</p>
 <h3 id="e2e">e2e<a class="headerlink" href="#e2e" title="Permanent link">&para;</a></h3>
 <p>Setup the test environment:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>make<span class="w"> </span>e2e-setup-kind
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>task<span class="w"> </span>kind:setup
 </code></pre></div>
 <p>The e2e tests are configured to run against a project called <code>aiven-ci-kubernetes-operator</code>. To run the test against</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>make<span class="w"> </span>test-e2e-preinstalled
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>task<span class="w"> </span>test:e2e
 </code></pre></div>
 <p>To remove the kind cluster, simply execute the following command:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>kind<span class="w"> </span>delete<span class="w"> </span>cluster
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>task<span class="w"> </span>kind:delete
 </code></pre></div>
 <h2 id="resource-generation">Resource generation<a class="headerlink" href="#resource-generation" title="Permanent link">&para;</a></h2>
 <p>Please see <a href="resource-generation.html">this page</a> for more information.</p>
 <h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
-<p>The documentation is written in markdown and generated by <a href="https://www.mkdocs.org/">mkdocs</a>
-and <a href="https://squidfunk.github.io/mkdocs-material/">mkdocs-material</a>.</p>
+<p>The documentation is written in markdown and built with <a href="https://zensical.org/">Zensical</a>.</p>
 <p>To run the documentation live preview:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>make<span class="w"> </span>docs-serve
 </code></pre></div>
@@ -3962,7 +3997,8 @@ the source code during the documentation deployment. To generate it locally, run
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.top","navigation.footer","navigation.tabs","navigation.tracking","navigation.sections","content.code.copy","content.code.annotate","content.action.view","content.tabs.link"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
       
     
   </body>
