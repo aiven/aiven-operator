@@ -256,7 +256,24 @@ tasks:
     cmds:
       - |
         set +e # Ignore errors for cleanup
+        # The CRDs chart keeps its CRDs: delete them while the operator still runs, so it finalizes leftover resources
+        if ! ALL_CRDS=$(kubectl get crd -o name --context {{.KIND_KUBECTL_CONTEXT}}); then
+          echo "❌ Failed to list CRDs; nothing was removed, fix and rerun"
+          exit 1
+        fi
         CLEANUP_TARGETS="aiven-operator-crds aiven-operator aiven-token cert-manager"
+        CRDS=$(echo "$ALL_CRDS" | grep '\.aiven\.io$')
+        READY=$(kubectl get deploy -A -l app.kubernetes.io/instance=aiven-operator --context {{.KIND_KUBECTL_CONTEXT}} \
+          -o jsonpath='{.items[*].status.readyReplicas}')
+        if [ -n "$CRDS" ] && [ -z "$READY" ]; then
+          echo "⚠️ No running operator to finalize resources: keeping the aiven.io CRDs and their chart, rerun after the operator is installed"
+          CRDS=""
+          CLEANUP_TARGETS="aiven-operator aiven-token cert-manager" # An older CRDs chart would delete the CRDs
+        fi
+        if [ -n "$CRDS" ] && ! kubectl delete $CRDS --context {{.KIND_KUBECTL_CONTEXT}} --timeout=5m; then
+          echo "❌ Failed to delete the aiven.io CRDs: their resources could not be finalized; the operator is not removed, fix and rerun"
+          exit 1
+        fi
         CLEANUP_NAMESPACES="cert-manager"
         CLEANUP_SECRETS="aiven-token" # Assuming default namespace for this secret
         for target in $CLEANUP_TARGETS; do
