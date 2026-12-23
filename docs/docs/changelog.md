@@ -1,6 +1,55 @@
 # Changelog
 
 
+## v0.52.0 - 2026-12-23
+
+- Fix `ConnectionPool` waiting forever for its database on PostgreSQL services with many databases,
+  where the service response does not list every database
+- Uninstalling the `aiven-operator-crds` Helm chart, or upgrading it to a version without a kind, now keeps the
+  CRDs, so your resources and the Aiven resources they manage stay. Upgrade the chart to this version
+  first: older versions still delete them. To remove the CRDs, delete them with `kubectl delete crd`
+- `Grafana`, `Valkey`, `Flink`, `OpenSearch`, `Clickhouse`, `KafkaConnect`, `MySQL`, `Kafka` and `PostgreSQL` no longer take over an existing Aiven
+  service of another type with the same name. The resource reports an `Error` condition naming both types and retries until
+  the name is free, and deleting it leaves that service at Aiven untouched
+- Fix `--development=false` being ignored: it now selects production logging defaults (JSON output,
+  `info` level, stack traces on errors only). When both `--development` and `--zap-devel` are given, the
+  last one on the command line wins
+- Fix `ClickhouseGrant` leaving privileges in place when `spec` was changed shortly before a deletion, or
+  after a failed update had granted part of them: deletion now revokes the last attempted grants as well
+  as those in `spec`, and an update revokes the privileges a failed one granted. A grantee or role that
+  no longer exists no longer stops the others from being revoked
+- An update that fails with "not found" from Aiven (for example, a `ClickhouseUser` whose service is gone)
+  now reports a Warning event and an `Error` condition and retries with backoff, instead of retrying every
+  10 seconds with no warning.
+- Fix `ServiceUser`, `ConnectionPool` and `ServiceUserRotation` publishing `<redacted>` passwords and Kafka
+  access keys once Aiven stops returning service user secrets by default (from 1 March 2027). The operator
+  now asks for them explicitly, so its Aiven token needs a role that can read service user credentials
+- Add `Grafana` field `userConfig.auth_azuread.org_mapping`, type `array`: Map Azure AD groups to Grafana
+  organizations and roles
+- Add `Grafana` field `userConfig.auth_azuread.skip_org_role_sync`, type `boolean`: Stop automatically
+  syncing user organizations and roles at sign-in
+- Add `KafkaConnect` field `userConfig.kafka_connect_version`, type `string`: Available versions: `3.9`,
+  `4.2`, `4.3`
+- Add `Kafka` field `userConfig.kafka.sasl_oauthbearer_allow_unverified_audience`, type `boolean`: Accept
+  tokens whatever their audience when sasl_oauthbearer_expected_audience is not set
+- Add `Kafka` field `userConfig.kafka.sasl_oauthbearer_allow_unverified_issuer`, type `boolean`: Accept
+  tokens whatever their issuer when sasl_oauthbearer_expected_issuer is not set
+- Add `MySQL` field `userConfig.mysql.innodb_change_buffering`, type `string`: Which changes to secondary
+  indexes InnoDB buffers and applies later: none, inserts, deletes, changes, purges or all
+- Change `OpenSearch` field `userConfig.opensearch.cluster.filecache.remote_data_ratio`: minimum ~~`0`~~
+  → `1`. If a resource sets it to `0`, change it to `1` or remove it, or edits to that resource can be rejected
+- Add `PostgreSQL` field `userConfig.pg_cron`, type `object`: System-wide settings for the pg_cron extension
+- Add `ServiceIntegrationEndpoint` field `rsyslog.octet_counted_framing`, type `boolean`: Frame each
+  log message with its length prefix (RFC 6587 section 3.4.1) so multi-line records arrive whole at
+  receivers that support it
+- Add `Valkey` field `userConfig.valkey_hotkeys_sampling_percentage`, type `integer`: Percentage of key
+  accesses sampled for hot key detection
+- Add `Valkey` field `userConfig.valkey_hotkeys_top_k`, type `integer`: Number of hottest keys to track
+  and report with the HOTKEYS GET command
+- Add `Valkey` field `userConfig.valkey_hotkeys_window_seconds`, type `integer`: Length of the hot key
+  reporting window in seconds. HOTKEYS GET reports the last completed window
+- Add `Valkey` field `userConfig.valkey_modules_enabled`, type `array`: Modules loaded by the service
+
 ## v0.51.0 - 2026-11-20
 
 - **BREAKING**: `Grafana`, `Valkey`, `Flink`, `OpenSearch`, `Clickhouse`, `KafkaConnect`, `MySQL`, `Kafka` and `PostgreSQL` now revert changes made outside Kubernetes. On every poll they restore
@@ -31,6 +80,8 @@
   of deleting the service at Aiven. Remove the annotation to delete the service, or set it to `Orphan` to keep it
 - `PostgreSQL`: a rejected `pg_version` upgrade check now reports why Aiven rejected it, instead of an
   empty result
+- `MySQL`, `PostgreSQL`: a migration reported as `MigrationFailed` no longer turns into `MigrationComplete=True`
+  once Aiven stops reporting it, so `deleteAfterMigration` no longer deletes its credentials Secret
 - Add `ServiceUser` field `accessControl.valkeyAclDatabases`, type `array`: Database ids the user can access
 - Change `Grafana` field `userConfig.dashboard_previews_enabled`: deprecated
 - Change `Grafana` field `userConfig.dashboard_scenes_enabled`: deprecated

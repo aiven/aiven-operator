@@ -2,6 +2,8 @@
 
 ## [MAJOR.MINOR.PATCH] - YYYY-MM-DD
 
+## v0.52.0 - 2026-12-23
+
 - Fix `ConnectionPool` waiting forever for its database on PostgreSQL services with many databases,
   where the service response does not list every database
 - Uninstalling the `aiven-operator-crds` Helm chart, or upgrading it to a version without a kind, now keeps the
