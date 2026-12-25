@@ -270,6 +270,11 @@ func (in *ValkeyUserConfig) DeepCopyInto(out *ValkeyUserConfig) {
 		*out = new(bool)
 		**out = **in
 	}
+	if in.ValkeyForklessSave != nil {
+		in, out := &in.ValkeyForklessSave, &out.ValkeyForklessSave
+		*out = new(bool)
+		**out = **in
+	}
 	if in.ValkeyHotkeysSamplingPercentage != nil {
 		in, out := &in.ValkeyHotkeysSamplingPercentage, &out.ValkeyHotkeysSamplingPercentage
 		*out = new(int)

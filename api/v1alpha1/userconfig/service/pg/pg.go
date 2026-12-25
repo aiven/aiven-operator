@@ -261,7 +261,7 @@ type Pg struct {
 
 	// +kubebuilder:validation:Minimum=8
 	// +kubebuilder:validation:Maximum=288
-	// Sets the maximum number of background processes that the system can support. The default is `8`. Changing this parameter causes a service restart.
+	// Sets the maximum number of background processes that the system can support. The default is `8` (`10 + number of CPU cores` on pg_lake services). Changing this parameter causes a service restart.
 	MaxWorkerProcesses *int `groups:"create,update" json:"max_worker_processes,omitempty"`
 
 	// +kubebuilder:validation:Enum="md5";"scram-sha-256"

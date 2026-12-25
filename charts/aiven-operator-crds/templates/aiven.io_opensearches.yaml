@@ -1193,6 +1193,12 @@ spec:
                             control access and permissions to the connector API using
                             backend_roles. Defaults to false.
                           type: boolean
+                        ml_commons_connector_vertexai_enabled:
+                          description:
+                            Enable or disable the Vertex AI (google_cloud)
+                            connector for externally hosted models. Requires version
+                            3.10 or later. Defaults to false.
+                          type: boolean
                         ml_commons_max_model_on_node:
                           description:
                             Maximum number of ML models that can be deployed
