@@ -844,6 +844,9 @@ type Opensearch struct {
 	// When set to true, the setting allows admins to control access and permissions to the connector API using backend_roles. Defaults to false.
 	MlCommonsConnectorAccessControlEnabled *bool `groups:"create,update" json:"ml_commons_connector_access_control_enabled,omitempty"`
 
+	// Enable or disable the Vertex AI (google_cloud) connector for externally hosted models. Requires version 3.10 or later. Defaults to false.
+	MlCommonsConnectorVertexaiEnabled *bool `groups:"create,update" json:"ml_commons_connector_vertexai_enabled,omitempty"`
+
 	// +kubebuilder:validation:Minimum=1
 	// Maximum number of ML models that can be deployed on a single ML node. Defaults to 10.
 	MlCommonsMaxModelOnNode *int `groups:"create,update" json:"ml_commons_max_model_on_node,omitempty"`

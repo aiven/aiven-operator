@@ -171,6 +171,9 @@ type ValkeyUserConfig struct {
 	// Enable active memory defragmentation. When enabled, Valkey relocates objects off sparsely-used memory pages to reduce fragmentation and return memory to the operating system. Defragmentation runs on the main thread and consumes CPU, so it may increase latency under load.
 	ValkeyActivedefrag *bool `groups:"create,update" json:"valkey_activedefrag,omitempty"`
 
+	// Take RDB snapshots without the `fork` system call, avoiding the copy-on-write memory spike and the fork pause. Requires Valkey 9.2 or later and no modules in `valkey_modules_enabled`. Changing it replaces the service nodes.
+	ValkeyForklessSave *bool `groups:"create,update" json:"valkey_forkless_save,omitempty"`
+
 	// +kubebuilder:validation:Minimum=1
 	// +kubebuilder:validation:Maximum=100
 	// Percentage of key accesses sampled for hot key detection. Lower values reduce overhead at the cost of accuracy. Only takes effect when `valkey_hotkeys_top_k` is above 0. Defaults to 1. Requires Valkey 9.2 or later.
