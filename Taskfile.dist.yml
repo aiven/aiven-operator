@@ -224,6 +224,17 @@ tasks:
     cmds:
       - "{{.GO_CMD}} test . ./api/... ./controllers/... ./generators/... ./internal/... -race {{.CLI_ARGS}} -timeout=2m"
 
+  test:admission:
+    desc: Test the CRDs against a local API server, no Aiven access needed. Pick another Kubernetes with ENVTEST_K8S_VERSION='1.36.*'.
+    deps: [internal:tools:install:envtest]
+    cmds:
+      - |
+        set -e
+        KUBEBUILDER_ASSETS="$({{.ENVTEST}} use "{{.ENVTEST_K8S_VERSION}}" --bin-dir "{{.LOCALBIN}}" -p path)"
+        export KUBEBUILDER_ASSETS
+        echo "Using KUBEBUILDER_ASSETS: $KUBEBUILDER_ASSETS"
+        {{.GO_CMD}} test ./test/admission/... -race -count=1 {{.CLI_ARGS}} -timeout=5m
+
   test:kuttl:
     desc: Run end-to-end tests using kuttl.
     #    deps: [check-env-vars, build]
