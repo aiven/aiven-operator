@@ -874,6 +874,11 @@ func (in *Opensearch) DeepCopyInto(out *Opensearch) {
 		*out = new(bool)
 		**out = **in
 	}
+	if in.MlCommonsConnectorVertexaiEnabled != nil {
+		in, out := &in.MlCommonsConnectorVertexaiEnabled, &out.MlCommonsConnectorVertexaiEnabled
+		*out = new(bool)
+		**out = **in
+	}
 	if in.MlCommonsMaxModelOnNode != nil {
 		in, out := &in.MlCommonsMaxModelOnNode, &out.MlCommonsMaxModelOnNode
 		*out = new(int)

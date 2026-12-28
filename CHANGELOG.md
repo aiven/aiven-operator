@@ -2,6 +2,11 @@
 
 ## [MAJOR.MINOR.PATCH] - YYYY-MM-DD
 
+- Add `OpenSearch` field `userConfig.opensearch.ml_commons_connector_vertexai_enabled`, type `boolean`:
+  Enable or disable the Vertex AI (google_cloud) connector for externally hosted models
+- Add `Valkey` field `userConfig.valkey_forkless_save`, type `boolean`: Take RDB snapshots without the
+  `fork` system call, avoiding the copy-on-write memory spike and the fork pause
+
 ## v0.52.0 - 2026-12-23
 
 - Fix `ConnectionPool` waiting forever for its database on PostgreSQL services with many databases,

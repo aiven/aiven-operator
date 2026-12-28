@@ -796,8 +796,9 @@ spec:
                         max_worker_processes:
                           description:
                             Sets the maximum number of background processes
-                            that the system can support. The default is `8`. Changing
-                            this parameter causes a service restart.
+                            that the system can support. The default is `8` (`10 + number
+                            of CPU cores` on pg_lake services). Changing this parameter
+                            causes a service restart.
                           maximum: 288
                           minimum: 8
                           type: integer

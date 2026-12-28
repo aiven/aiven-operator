@@ -1,11 +1,11 @@
 github.com/ClickHouse/ch-go v0.76.0 h1:3kawObu3q1/1wLBvTrpEUxLnV4x3qgojagUV2uXdATc=
 github.com/ClickHouse/ch-go v0.76.0/go.mod h1:hGCgLFe0i67qX9oVNPBbMACdbogruy/rSrEMcaAddu8=
-github.com/ClickHouse/clickhouse-go/v2 v2.52.0 h1:9KWqAOLCEchM0NYS+zO65nJglrR8DdwsNEzl0FY+Szw=
-github.com/ClickHouse/clickhouse-go/v2 v2.52.0/go.mod h1:OtxyO7m9lEoPc25aUPCFJ8REeke4iNymUBp8dKuTKjo=
-github.com/aiven/go-api-schemas v1.242.0 h1:RHtMv+AGRqQSj/8AZEyw/Hp64Nr4yLG7lTmNHowBaP0=
-github.com/aiven/go-api-schemas v1.242.0/go.mod h1:O0DOfIVL4NOtXXx9wEyfkCKvZ5SlGY4Ites/bnmesfQ=
-github.com/aiven/go-client-codegen v0.247.0 h1:YStnZqNgBDOFGqDgnbRklaJCAMsUhDAmll3XowHp75s=
-github.com/aiven/go-client-codegen v0.247.0/go.mod h1:Fl19HyaeXf6cgxrkGh5LKnrtgv5aevNTyjLxHgPyvo0=
+github.com/ClickHouse/clickhouse-go/v2 v2.53.0 h1:GMbQMoHfoLLfB8tMdIXim1SGneEKOVOTEDl2FThK/EE=
+github.com/ClickHouse/clickhouse-go/v2 v2.53.0/go.mod h1:OtxyO7m9lEoPc25aUPCFJ8REeke4iNymUBp8dKuTKjo=
+github.com/aiven/go-api-schemas v1.244.0 h1:LhVGflK36eDkBGEqesbO/ZOnT17kTSoZpxJDpNCZY8o=
+github.com/aiven/go-api-schemas v1.244.0/go.mod h1:wfrODZGP0rfwH+u3hDyMxk8Q98QA4zaUic+V0bQkego=
+github.com/aiven/go-client-codegen v0.248.0 h1:4WR5os0vA37wCekWyjp5/tB5eQcXXQXCGPD+nnlOjS4=
+github.com/aiven/go-client-codegen v0.248.0/go.mod h1:Fl19HyaeXf6cgxrkGh5LKnrtgv5aevNTyjLxHgPyvo0=
 github.com/andybalholm/brotli v1.3.0 h1:IdkhjSe/+34U+fP7FSR2Q6Poj1hnHUa2GoWmzXJd6qY=
 github.com/andybalholm/brotli v1.3.0/go.mod h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=
 github.com/avast/retry-go v3.0.0+incompatible h1:4SOWQ7Qs+oroOTQOYnAHqelpCO0biHSxpiH9JdtuBj0=
