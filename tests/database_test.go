@@ -131,7 +131,7 @@ func TestDatabase_databaseName(t *testing.T) {
 			metaDBName:             "metadata-db-name",
 			specDatabaseName:       "db-name-very-long-name-exceeding-maxlength", // exceed maxLength of 40
 			expectError:            true,
-			expectErrorMsgContains: "Too long: may not be longer than 40",
+			expectErrorMsgContains: "spec.databaseName: Too long",
 		},
 		{
 			name:                   "invalid - spec.databaseName contains invalid characters",
