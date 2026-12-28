@@ -8,6 +8,10 @@ vars:
   CONTAINER_TOOL:
     sh: command -v podman >/dev/null 2>&1 && echo podman || echo docker
 
+  # Runtime that owns the Kind node, picked in the same order as Kind
+  KIND_PROVIDER:
+    sh: echo "${KIND_EXPERIMENTAL_PROVIDER:-$(docker -v 2>/dev/null | grep -q '^Docker version' && echo docker || echo podman)}"
+
   # Go configuration
   GO_CMD: go
   GOBIN:
@@ -274,7 +278,7 @@ tasks:
         if ! kind get clusters 2>/dev/null | grep -qx {{.KIND_CLUSTER_NAME}}; then
           exit 0
         fi
-        {{.CONTAINER_TOOL}} start {{.KIND_CLUSTER_NAME}}-control-plane >/dev/null
+        {{.KIND_PROVIDER}} start {{.KIND_CLUSTER_NAME}}-control-plane >/dev/null
         for _ in $(seq 1 60); do
           if kubectl cluster-info --context {{.KIND_KUBECTL_CONTEXT}} --request-timeout=5s >/dev/null 2>&1; then
             echo "✅ Kind cluster '{{.KIND_CLUSTER_NAME}}' is running"

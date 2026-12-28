@@ -182,7 +182,7 @@ tasks:
       - sh: kind get clusters 2>/dev/null | grep -qx {{.KIND_CLUSTER_NAME}}
         msg: Kind cluster '{{.KIND_CLUSTER_NAME}}' doesn't exist. Run 'task kind:setup' first
     cmds:
-      - "{{.CONTAINER_TOOL}} stop {{.KIND_CLUSTER_NAME}}-control-plane"
+      - "{{.KIND_PROVIDER}} stop {{.KIND_CLUSTER_NAME}}-control-plane"
 
   kind:restart:
     desc: Restart the local Kind cluster, keeping its state
