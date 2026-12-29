@@ -6,13 +6,13 @@ metadata:
 spec:
   project: YOUR-AIVEN-PROJECT-NAME
   cloudName: google-europe-west1
-  plan: startup-2
+  plan: startup-4
 
   connInfoSecretTarget:
     name: test-kafka-connection
 
   userConfig:
-    kafka_version: "3.8"
+    kafka_version: "3.9"
     public_access:
       kafka: true
       kafka_rest: true

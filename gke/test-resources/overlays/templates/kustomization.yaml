@@ -11,6 +11,9 @@ resources:
 # Name prefix for all resources - prevents conflicts
 namePrefix: DEVELOPER-NAME-
 
+configurations:
+  - kustomizeconfig.yaml
+
 labels:
   - pairs:
       developer: DEVELOPER-NAME
