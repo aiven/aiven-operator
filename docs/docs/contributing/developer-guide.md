@@ -130,7 +130,7 @@ PostgreSQL resources:
 For meticulous development and testing, each developer can deploy their own isolated GKE cluster with the Aiven Operator. This environment provides:
 
 - **Individual GKE clusters** for isolated development
-- **Artifact repository** for built operator images in Google Container Registry (GCR)
+- **Artifact repository** for built operator images in Google Artifact Registry
 - **Resource deployment templates** for testing of Aiven services
 
 See the [GKE Development Setup](../../../gke/README.md) for detailed instructions on setting up your personal development cluster.

@@ -49,7 +49,9 @@ task logs
 # Remove your test resources (keeps operator running)
 task resources:destroy
 
-# Or destroy everything (cluster + operator)
+# Or destroy everything (test resources + operator + cluster)
+# Remove the test resources first: the operator must be running to delete the Aiven services
+task resources:destroy
 task addon:destroy
 task cluster:destroy
 ```

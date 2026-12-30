@@ -54,6 +54,15 @@ resource "helm_release" "aiven_operator_crds" {
   chart     = "../../../charts/aiven-operator-crds"
   namespace = kubernetes_namespace.aiven_operator.metadata[0].name
 
+  set = [
+    {
+      # Terraform does not see edits to a local chart, so its hash triggers the upgrade
+      name  = "chartHash"
+      type  = "string"
+      value = sha1(join("", [for f in fileset("../../../charts/aiven-operator-crds", "**") : filesha1("../../../charts/aiven-operator-crds/${f}")]))
+    }
+  ]
+
   depends_on = [
     kubernetes_namespace.aiven_operator
   ]
@@ -81,6 +90,11 @@ resource "helm_release" "aiven_operator" {
     {
       name  = "webhooks.enabled"
       value = var.enable_operator_webhooks
+    },
+    {
+      # the cluster firewall only lets the control plane reach nodes on 10250 and 443
+      name  = "webhooks.containerPort"
+      value = "10250"
     },
     {
       name  = "image.repository"

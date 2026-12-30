@@ -29,7 +29,7 @@ roles/iam.serviceAccountUser           # Use service accounts
 ```bash
 gcloud auth login
 gcloud config set project YOUR_PROJECT_ID
-gcloud auth configure-docker
+gcloud auth configure-docker <REGION>-docker.pkg.dev  # REGION from .env, e.g. europe-west1
 ```
 
 ## Quick Start
@@ -43,13 +43,12 @@ gcloud auth configure-docker
 
 2. **Deploy infrastructure**:
    ```bash
-   task cluster:deploy    # Create GKE cluster + container registry
-   task addons:deploy     # Build and deploy operator
+   task cluster:deploy    # Create GKE cluster + Artifact Registry repository
    ```
 
 3. **Deploy operator**:
    ```bash
-   task addons:deploy     # Auto-rebuilds if code changed, pushes to GCR
+   task addon:deploy      # Auto-rebuilds if code changed, pushes to Artifact Registry
    task logs              # View operator logs
    task status            # Check pod status
    ```
