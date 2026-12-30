@@ -17,7 +17,7 @@ variable "cluster_name" {
 variable "kubernetes_version" {
   type        = string
   description = "The Kubernetes version for the GKE cluster."
-  default     = "1.32"
+  default     = "1.35"
 }
 
 variable "my_public_ip" {

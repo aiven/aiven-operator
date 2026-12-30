@@ -168,6 +168,28 @@ tasks:
       - task: internal:kind:install-operator
       - task: internal:kind:verify
 
+  kind:start:
+    desc: Start the stopped local Kind cluster
+    preconditions:
+      - sh: kind get clusters 2>/dev/null | grep -qx {{.KIND_CLUSTER_NAME}}
+        msg: Kind cluster '{{.KIND_CLUSTER_NAME}}' doesn't exist. Run 'task kind:setup' first
+    cmds:
+      - task: internal:kind:start
+
+  kind:stop:
+    desc: Stop the local Kind cluster, keeping its state
+    preconditions:
+      - sh: kind get clusters 2>/dev/null | grep -qx {{.KIND_CLUSTER_NAME}}
+        msg: Kind cluster '{{.KIND_CLUSTER_NAME}}' doesn't exist. Run 'task kind:setup' first
+    cmds:
+      - "{{.KIND_PROVIDER}} stop {{.KIND_CLUSTER_NAME}}-control-plane"
+
+  kind:restart:
+    desc: Restart the local Kind cluster, keeping its state
+    cmds:
+      - task: kind:stop
+      - task: kind:start
+
   kind:delete:
     desc: 🗑️ Delete local Kind cluster
     cmds:
@@ -247,7 +269,7 @@ tasks:
 
   k8s:undeploy:
     desc: Remove operator from cluster
-    deps: [tools:kustomize]
+    deps: [internal:tools:install:kustomize]
     cmds:
       - "{{.KUSTOMIZE}} build config/default | kubectl delete --ignore-not-found=true -f -"
 

@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/meta"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
@@ -224,8 +223,8 @@ func TestClickhouseUserController_Observe(t *testing.T) {
 				builder := fake.NewClientBuilder().WithScheme(scheme).WithObjects(user)
 				if tc.sourceSet {
 					builder = builder.WithObjects(&corev1.Secret{
-						ObjectMeta: metav1.ObjectMeta{Name: "src", Namespace: user.Namespace},
-						Data:       map[string][]byte{"PASSWORD": []byte("external-observe-password")},
+						Name: "src", Namespace: user.Namespace,
+						Data: map[string][]byte{"PASSWORD": []byte("external-observe-password")},
 					})
 				}
 
@@ -318,10 +317,8 @@ func TestClickhouseUserController_Create(t *testing.T) {
 		}
 
 		src := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "src",
-				Namespace: user.Namespace,
-			},
+			Name:      "src",
+			Namespace: user.Namespace,
 			Data: map[string][]byte{
 				"PASSWORD": []byte("external-secret-password"),
 			},
@@ -370,10 +367,8 @@ func TestClickhouseUserController_Create(t *testing.T) {
 		user := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUser)
 
 		connSecret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      user.Name,
-				Namespace: user.Namespace,
-			},
+			Name:      user.Name,
+			Namespace: user.Namespace,
 			Data: map[string][]byte{
 				"CLICKHOUSEUSER_PASSWORD": []byte("ignored-conn-secret-password"),
 			},
@@ -610,10 +605,8 @@ func TestClickhouseUserController_Update(t *testing.T) {
 		}
 
 		src := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "src",
-				Namespace: user.Namespace,
-			},
+			Name:      "src",
+			Namespace: user.Namespace,
 			Data: map[string][]byte{
 				"PASSWORD": []byte("external-update-password"),
 			},
@@ -657,10 +650,8 @@ func TestClickhouseUserController_Update(t *testing.T) {
 		user.Status.UUID = "uuid-2"
 
 		connSecret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      user.Name,
-				Namespace: user.Namespace,
-			},
+			Name:      user.Name,
+			Namespace: user.Namespace,
 			Data: map[string][]byte{
 				"CLICKHOUSEUSER_PASSWORD": []byte("conn-update-password"),
 			},
@@ -719,10 +710,8 @@ func TestClickhouseUserController_Update(t *testing.T) {
 		}
 
 		src := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "src",
-				Namespace: user.Namespace,
-			},
+			Name:      "src",
+			Namespace: user.Namespace,
 			Data: map[string][]byte{
 				"PASSWORD": []byte("external-update-password"),
 			},
@@ -1101,10 +1090,8 @@ func TestClickhouseUser_BackwardCompatibility(t *testing.T) {
 		user := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUser)
 
 		existingSecret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      user.Name,
-				Namespace: user.Namespace,
-			},
+			Name:      user.Name,
+			Namespace: user.Namespace,
 			Data: map[string][]byte{
 				"PASSWORD":                []byte("old-password"),
 				"CLICKHOUSEUSER_PASSWORD": []byte("old-prefixed-password"),
@@ -1118,11 +1105,9 @@ func TestClickhouseUser_BackwardCompatibility(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: record.NewFakeRecorder(10),
-			},
+			Client:    k8sClient,
+			Scheme:    scheme,
+			Recorder:  record.NewFakeRecorder(10),
 			newSecret: newSecret,
 		}
 

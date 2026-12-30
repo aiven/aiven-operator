@@ -67,10 +67,8 @@ func TestUpgradePipelineStepReconciler(t *testing.T) {
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{
-				Name:      step.Name,
-				Namespace: step.Namespace,
-			},
+			Name:      step.Name,
+			Namespace: step.Namespace,
 		})
 		return r, res, err
 	}

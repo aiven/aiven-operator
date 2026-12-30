@@ -1,0 +1,12 @@
+# Applies the name prefix to serviceName, so dependent resources find their service.
+nameReference:
+  - kind: Kafka
+    group: aiven.io
+    fieldSpecs:
+      - path: spec/serviceName
+        group: aiven.io
+  - kind: PostgreSQL
+    group: aiven.io
+    fieldSpecs:
+      - path: spec/serviceName
+        group: aiven.io

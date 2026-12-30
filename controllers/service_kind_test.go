@@ -70,11 +70,9 @@ func TestServiceKinds(t *testing.T) {
 
 	common := func() v1alpha1.ServiceCommonSpec {
 		return v1alpha1.ServiceCommonSpec{
-			BaseServiceFields: v1alpha1.BaseServiceFields{
-				ProjectDependant: v1alpha1.ProjectDependant{ProjectField: v1alpha1.ProjectField{Project: kindTestProject}},
-				Powered:          new(false),
-			},
-			SecretFields: v1alpha1.SecretFields{ConnInfoSecretTarget: v1alpha1.ConnInfoSecretTarget{Prefix: "P_"}},
+			Project:              kindTestProject,
+			Powered:              new(false),
+			ConnInfoSecretTarget: v1alpha1.ConnInfoSecretTarget{Prefix: "P_"},
 		}
 	}
 	om := metav1.ObjectMeta{Name: "svc", Namespace: "default"}

@@ -122,13 +122,11 @@ func recorderEvents(recorder *record.FakeRecorder) []string {
 
 func newTestReconciler[T v1alpha1.AivenManagedObject](_ T, client crclient.Client, scheme *runtime.Scheme, recorder *record.FakeRecorder) *Reconciler[T] { //nolint:unparam
 	return &Reconciler[T]{
-		Controller: Controller{
-			Client:       client,
-			Scheme:       scheme,
-			Recorder:     recorder,
-			PollInterval: testPollInterval,
-		},
-		newSecret: newSecret,
+		Client:       client,
+		Scheme:       scheme,
+		Recorder:     recorder,
+		PollInterval: testPollInterval,
+		newSecret:    newSecret,
 	}
 }
 
@@ -271,14 +269,12 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 			newObj: func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: "test-user", Namespace: "default"},
+			Name: "test-user", Namespace: "default",
 		})
 
 		require.NoError(t, err)
@@ -302,14 +298,12 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 			newObj: func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: "test-user", Namespace: "default"},
+			Name: "test-user", Namespace: "default",
 		})
 
 		require.Equal(t, ctrl.Result{}, res)
@@ -343,12 +337,10 @@ func TestReconciler_Reconcile(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
-			newObj: func() *v1alpha1.PostgreSQL { return &v1alpha1.PostgreSQL{} },
+			Client:   k8sClient,
+			Scheme:   scheme,
+			Recorder: recorder,
+			newObj:   func() *v1alpha1.PostgreSQL { return &v1alpha1.PostgreSQL{} },
 		}
 
 		ctx := t.Context()
@@ -380,13 +372,11 @@ func TestReconciler_Reconcile(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Client:       k8sClient,
-				Scheme:       scheme,
-				Recorder:     recorder,
-				EnabledKinds: kindSet{"PostgreSQL": true},
-			},
-			newObj: func() *v1alpha1.PostgreSQL { return &v1alpha1.PostgreSQL{} },
+			Client:       k8sClient,
+			Scheme:       scheme,
+			Recorder:     recorder,
+			EnabledKinds: kindSet{"PostgreSQL": true},
+			newObj:       func() *v1alpha1.PostgreSQL { return &v1alpha1.PostgreSQL{} },
 		}
 
 		nn := types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace}
@@ -417,12 +407,10 @@ func TestReconciler_Reconcile(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
-			newObj: func() *v1alpha1.PostgreSQL { return &v1alpha1.PostgreSQL{} },
+			Client:   k8sClient,
+			Scheme:   scheme,
+			Recorder: recorder,
+			newObj:   func() *v1alpha1.PostgreSQL { return &v1alpha1.PostgreSQL{} },
 		}
 
 		ctx := t.Context()
@@ -440,11 +428,11 @@ func TestReconciler_Reconcile(t *testing.T) {
 
 	t.Run("Refs not ready or failing revokes readiness unless its own connection Secret exists", func(t *testing.T) {
 		ownedBy := func(uid types.UID) *corev1.Secret {
-			return &corev1.Secret{ObjectMeta: metav1.ObjectMeta{
+			return &corev1.Secret{
 				Name:            "my-pg",
 				Namespace:       "default",
 				OwnerReferences: []metav1.OwnerReference{{Controller: new(true), UID: uid, Name: "my-pg"}},
-			}}
+			}
 		}
 		for name, tc := range map[string]struct {
 			secret *corev1.Secret
@@ -476,12 +464,10 @@ func TestReconciler_Reconcile(t *testing.T) {
 						Build()
 
 					r := &Reconciler[*v1alpha1.PostgreSQL]{
-						Controller: Controller{
-							Client:   k8sClient,
-							Scheme:   scheme,
-							Recorder: record.NewFakeRecorder(10),
-						},
-						newObj: func() *v1alpha1.PostgreSQL { return &v1alpha1.PostgreSQL{} },
+						Client:   k8sClient,
+						Scheme:   scheme,
+						Recorder: record.NewFakeRecorder(10),
+						newObj:   func() *v1alpha1.PostgreSQL { return &v1alpha1.PostgreSQL{} },
 					}
 					if resolveFails {
 						// The referenced ProjectVPC kind is disabled: resolving the ref fails.
@@ -513,9 +499,9 @@ func TestReconciler_Reconcile(t *testing.T) {
 
 	t.Run("Observe error revokes readiness unless its own connection Secret exists", func(t *testing.T) {
 		ownedBy := func(uid types.UID) *corev1.Secret {
-			return &corev1.Secret{ObjectMeta: metav1.ObjectMeta{
+			return &corev1.Secret{
 				OwnerReferences: []metav1.OwnerReference{{Controller: new(true), UID: uid, Name: "my-pg"}},
-			}}
+			}
 		}
 		for name, tc := range map[string]struct {
 			secret *corev1.Secret
@@ -555,15 +541,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 					Once()
 
 				r := &Reconciler[*v1alpha1.PostgreSQL]{
-					Controller: Controller{
-						Client:          k8sClient,
-						Scheme:          scheme,
-						Recorder:        record.NewFakeRecorder(10),
-						DefaultToken:    "default-token",
-						KubeVersion:     "v1.30.0",
-						OperatorVersion: "v0.0.0-test",
-						PollInterval:    testPollInterval,
-					},
+					Client:                  k8sClient,
+					Scheme:                  scheme,
+					Recorder:                record.NewFakeRecorder(10),
+					DefaultToken:            "default-token",
+					KubeVersion:             "v1.30.0",
+					OperatorVersion:         "v0.0.0-test",
+					PollInterval:            testPollInterval,
 					newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 					newController: func(avngen.Client) AivenController[*v1alpha1.PostgreSQL] {
 						return c
@@ -603,16 +587,14 @@ func TestReconciler_Reconcile(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
-			newObj: func() *v1alpha1.PostgreSQL { return &v1alpha1.PostgreSQL{} },
+			Client:   k8sClient,
+			Scheme:   scheme,
+			Recorder: recorder,
+			newObj:   func() *v1alpha1.PostgreSQL { return &v1alpha1.PostgreSQL{} },
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -646,14 +628,12 @@ func TestReconciler_Reconcile(t *testing.T) {
 		newClientCalls := 0
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:          k8sClient,
+			Scheme:          scheme,
+			Recorder:        recorder,
+			KubeVersion:     "v1.30.0",
+			OperatorVersion: "v0.0.0-test",
+			PollInterval:    testPollInterval,
 			newAivenGeneratedClient: func(token, kubeVersion, operatorVersion string) (avngen.Client, error) {
 				newClientCalls++
 				require.Equal(t, "test-token", token)
@@ -673,7 +653,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -704,16 +684,14 @@ func TestReconciler_Reconcile(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
-			newObj: func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
+			Client:   k8sClient,
+			Scheme:   scheme,
+			Recorder: recorder,
+			newObj:   func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.Equal(t, ctrl.Result{}, res)
@@ -748,16 +726,14 @@ func TestReconciler_Reconcile(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
-			newObj: func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
+			Client:   k8sClient,
+			Scheme:   scheme,
+			Recorder: recorder,
+			newObj:   func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.Equal(t, ctrl.Result{}, res)
@@ -781,20 +757,18 @@ func TestReconciler_Reconcile(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newObj:                  func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.Equal(t, ctrl.Result{}, res)
@@ -829,15 +803,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 		c.EXPECT().Delete(mock.Anything, mock.Anything).Return(nil).Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -847,7 +819,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 
 		ctx := t.Context()
 		res, err := r.Reconcile(ctx, ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -883,14 +855,12 @@ func TestReconciler_Reconcile(t *testing.T) {
 		c.EXPECT().Delete(mock.Anything, mock.Anything).Return(nil).Once()
 
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.PostgreSQL] {
 				return c
@@ -900,7 +870,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 
 		ctx := t.Context()
 		res, err := r.Reconcile(ctx, ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -927,16 +897,14 @@ func TestReconciler_Reconcile(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
-			newObj: func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
+			Client:   k8sClient,
+			Scheme:   scheme,
+			Recorder: recorder,
+			newObj:   func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -959,17 +927,15 @@ func TestReconciler_Reconcile(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
-			newObj: func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
+			Client:   k8sClient,
+			Scheme:   scheme,
+			Recorder: recorder,
+			newObj:   func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 		}
 
 		ctx := t.Context()
 		res, err := r.Reconcile(ctx, ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -1004,15 +970,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -1022,7 +986,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 
 		ctx := t.Context()
 		res, err := r.Reconcile(ctx, ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -1067,15 +1031,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -1085,7 +1047,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.EqualError(t, err, fmt.Sprintf("unable to sync connection secret: %s", assert.AnError.Error()))
@@ -1127,15 +1089,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -1144,7 +1104,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.ErrorIs(t, err, errConnInfoSecret)
@@ -1193,15 +1153,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -1210,7 +1168,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		// Hard error with backoff, no soft requeue.
@@ -1267,15 +1225,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -1284,7 +1240,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -1331,15 +1287,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -1348,7 +1302,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -1409,22 +1363,20 @@ func TestReconciler_Reconcile(t *testing.T) {
 					Times(2)
 
 				r := &Reconciler[*v1alpha1.ClickhouseUser]{
-					Controller: Controller{
-						Client:          k8sClient,
-						Scheme:          scheme,
-						Recorder:        recorder,
-						DefaultToken:    "default-token",
-						KubeVersion:     "v1.30.0",
-						OperatorVersion: "v0.0.0-test",
-						PollInterval:    testPollInterval,
-					},
+					Client:                  k8sClient,
+					Scheme:                  scheme,
+					Recorder:                recorder,
+					DefaultToken:            "default-token",
+					KubeVersion:             "v1.30.0",
+					OperatorVersion:         "v0.0.0-test",
+					PollInterval:            testPollInterval,
 					newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 					newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 						return c
 					},
 					newObj: func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 				}
-				req := ctrl.Request{NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace}}
+				req := ctrl.Request{Name: obj.Name, Namespace: obj.Namespace}
 
 				_, err := r.Reconcile(t.Context(), req)
 				require.ErrorIs(t, err, errNotFound)
@@ -1491,15 +1443,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Times(3)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return policySupportedController[*v1alpha1.ClickhouseUser]{c}
@@ -1507,7 +1457,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 			newObj:    func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 			newSecret: newSecret,
 		}
-		req := ctrl.Request{NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace}}
+		req := ctrl.Request{Name: obj.Name, Namespace: obj.Namespace}
 
 		res, err := r.Reconcile(t.Context(), req)
 		require.NoError(t, err)
@@ -1566,15 +1516,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return policySupportedController[*v1alpha1.ClickhouseUser]{c}
@@ -1583,7 +1531,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		_, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 		require.EqualError(t, err, `invalid management policy "never", allowed values are "Full" and "CreateOnly"`)
 
@@ -1632,15 +1580,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return policySupportedController[*v1alpha1.ClickhouseUser]{c}
@@ -1648,7 +1594,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 			newObj:    func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 			newSecret: newSecret,
 		}
-		req := ctrl.Request{NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace}}
+		req := ctrl.Request{Name: obj.Name, Namespace: obj.Namespace}
 
 		_, err := r.Reconcile(t.Context(), req)
 		require.NoError(t, err)
@@ -1693,15 +1639,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -1711,7 +1655,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		_, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 		require.NoError(t, err)
 
@@ -1752,22 +1696,20 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return policySupportedController[*v1alpha1.ClickhouseUser]{c}
 			},
 			newObj: func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 		}
-		req := ctrl.Request{NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace}}
+		req := ctrl.Request{Name: obj.Name, Namespace: obj.Namespace}
 
 		_, err := r.Reconcile(t.Context(), req)
 		require.NoError(t, err)
@@ -1811,15 +1753,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -1828,7 +1768,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -1870,15 +1810,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -1887,7 +1825,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -1924,15 +1862,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -1941,7 +1877,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -1977,15 +1913,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -1994,7 +1928,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -2030,15 +1964,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -2047,7 +1979,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -2095,15 +2027,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 					Once()
 
 				r := &Reconciler[*v1alpha1.ClickhouseUser]{
-					Controller: Controller{
-						Client:          k8sClient,
-						Scheme:          scheme,
-						Recorder:        recorder,
-						DefaultToken:    "default-token",
-						KubeVersion:     "v1.30.0",
-						OperatorVersion: "v0.0.0-test",
-						PollInterval:    testPollInterval,
-					},
+					Client:                  k8sClient,
+					Scheme:                  scheme,
+					Recorder:                recorder,
+					DefaultToken:            "default-token",
+					KubeVersion:             "v1.30.0",
+					OperatorVersion:         "v0.0.0-test",
+					PollInterval:            testPollInterval,
 					newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 					newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 						return c
@@ -2112,7 +2042,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 				}
 
 				res, err := r.Reconcile(t.Context(), ctrl.Request{
-					NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+					Name: obj.Name, Namespace: obj.Namespace,
 				})
 
 				require.NoError(t, err)
@@ -2144,8 +2074,8 @@ func TestReconciler_Reconcile(t *testing.T) {
 				obj := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUser)
 				// Connection secret from a previous publish with a key that is no longer produced.
 				staleSecret := &corev1.Secret{
-					ObjectMeta: metav1.ObjectMeta{Name: obj.Name, Namespace: obj.Namespace},
-					Data:       map[string][]byte{"FOO": []byte("old"), "STALE": []byte("old")},
+					Name: obj.Name, Namespace: obj.Namespace,
+					Data: map[string][]byte{"FOO": []byte("old"), "STALE": []byte("old")},
 				}
 
 				k8sClient := fake.NewClientBuilder().
@@ -2173,15 +2103,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 					Once()
 
 				r := &Reconciler[*v1alpha1.ClickhouseUser]{
-					Controller: Controller{
-						Client:          k8sClient,
-						Scheme:          scheme,
-						Recorder:        recorder,
-						DefaultToken:    "default-token",
-						KubeVersion:     "v1.30.0",
-						OperatorVersion: "v0.0.0-test",
-						PollInterval:    testPollInterval,
-					},
+					Client:                  k8sClient,
+					Scheme:                  scheme,
+					Recorder:                recorder,
+					DefaultToken:            "default-token",
+					KubeVersion:             "v1.30.0",
+					OperatorVersion:         "v0.0.0-test",
+					PollInterval:            testPollInterval,
 					newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 					newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 						return c
@@ -2191,7 +2119,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 				}
 
 				_, err := r.Reconcile(t.Context(), ctrl.Request{
-					NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+					Name: obj.Name, Namespace: obj.Namespace,
 				})
 				require.NoError(t, err)
 
@@ -2231,15 +2159,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 			Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-				PollInterval:    testPollInterval,
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
+			PollInterval:            testPollInterval,
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 			newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 				return c
@@ -2248,7 +2174,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 		}
 
 		res, err := r.Reconcile(t.Context(), ctrl.Request{
-			NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+			Name: obj.Name, Namespace: obj.Namespace,
 		})
 
 		require.NoError(t, err)
@@ -2301,15 +2227,13 @@ func TestReconciler_Reconcile(t *testing.T) {
 					Once()
 
 				r := &Reconciler[*v1alpha1.ClickhouseUser]{
-					Controller: Controller{
-						Client:          k8sClient,
-						Scheme:          scheme,
-						Recorder:        record.NewFakeRecorder(10),
-						DefaultToken:    "default-token",
-						KubeVersion:     "v1.30.0",
-						OperatorVersion: "v0.0.0-test",
-						PollInterval:    testPollInterval,
-					},
+					Client:                  k8sClient,
+					Scheme:                  scheme,
+					Recorder:                record.NewFakeRecorder(10),
+					DefaultToken:            "default-token",
+					KubeVersion:             "v1.30.0",
+					OperatorVersion:         "v0.0.0-test",
+					PollInterval:            testPollInterval,
 					newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 					newController: func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser] {
 						return c
@@ -2318,7 +2242,7 @@ func TestReconciler_Reconcile(t *testing.T) {
 				}
 
 				res, err := r.Reconcile(t.Context(), ctrl.Request{
-					NamespacedName: types.NamespacedName{Name: obj.Name, Namespace: obj.Namespace},
+					Name: obj.Name, Namespace: obj.Namespace,
 				})
 
 				require.Equal(t, ctrl.Result{RequeueAfter: requeueTimeout}, res)
@@ -2347,7 +2271,7 @@ func TestReconciler_pollRequeue(t *testing.T) {
 	})
 
 	t.Run("nil jitter returns the exact poll interval", func(t *testing.T) {
-		r := &Reconciler[*v1alpha1.ClickhouseUser]{Controller: Controller{PollInterval: testPollInterval}}
+		r := &Reconciler[*v1alpha1.ClickhouseUser]{PollInterval: testPollInterval}
 		require.Equal(t, ctrl.Result{RequeueAfter: testPollInterval}, r.pollRequeue())
 	})
 }
@@ -2376,11 +2300,9 @@ func TestReconciler_ensureFinalizer(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
+			Client:   k8sClient,
+			Scheme:   scheme,
+			Recorder: recorder,
 		}
 
 		require.NoError(t, r.ensureFinalizer(t.Context(), obj))
@@ -2409,11 +2331,9 @@ func TestReconciler_ensureFinalizer(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
+			Client:   k8sClient,
+			Scheme:   scheme,
+			Recorder: recorder,
 		}
 
 		// The fake client bumps obj's resourceVersion on success; the patch carries the one it read.
@@ -2456,11 +2376,9 @@ func TestReconciler_ensureFinalizer(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
+			Client:   k8sClient,
+			Scheme:   scheme,
+			Recorder: recorder,
 		}
 
 		err := r.ensureFinalizer(t.Context(), obj)
@@ -2492,10 +2410,8 @@ func TestReconciler_ensureAuthSecretFinalizer(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:       k8sClient,
-				DefaultToken: "default-token",
-			},
+			Client:       k8sClient,
+			DefaultToken: "default-token",
 		}
 
 		require.NoError(t, r.ensureAuthSecretFinalizer(t.Context(), obj))
@@ -2519,7 +2435,7 @@ func TestReconciler_ensureAuthSecretFinalizer(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{Client: k8sClient},
+			Client: k8sClient,
 		}
 
 		require.NoError(t, r.ensureAuthSecretFinalizer(t.Context(), obj))
@@ -2542,7 +2458,7 @@ func TestReconciler_ensureAuthSecretFinalizer(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{Client: k8sClient},
+			Client: k8sClient,
 		}
 
 		require.NoError(t, r.ensureAuthSecretFinalizer(t.Context(), obj))
@@ -2562,7 +2478,7 @@ func TestReconciler_ensureAuthSecretFinalizer(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{Client: k8sClient},
+			Client: k8sClient,
 		}
 
 		require.NoError(t, r.ensureAuthSecretFinalizer(t.Context(), obj))
@@ -2579,10 +2495,8 @@ func TestReconciler_ensureAuthSecretFinalizer(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Recorder: recorder,
-			},
+			Client:   k8sClient,
+			Recorder: recorder,
 		}
 		obj := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUserWithAuth)
 
@@ -2614,10 +2528,8 @@ func TestReconciler_handleObserveError(t *testing.T) {
 	t.Run("Preconditions fail when service is powered off", func(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder:     recorder,
-				PollInterval: testPollInterval,
-			},
+			Recorder:     recorder,
+			PollInterval: testPollInterval,
 		}
 
 		obj := &v1alpha1.ClickhouseUser{}
@@ -2640,9 +2552,7 @@ func TestReconciler_handleObserveError(t *testing.T) {
 	t.Run("Requeues when preconditions are not met", func(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder: recorder,
-			},
+			Recorder: recorder,
 		}
 
 		obj := &v1alpha1.ClickhouseUser{}
@@ -2659,10 +2569,8 @@ func TestReconciler_handleObserveError(t *testing.T) {
 	t.Run("Requeues at the poll interval when an external precondition is not met", func(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder:     recorder,
-				PollInterval: testPollInterval,
-			},
+			Recorder:     recorder,
+			PollInterval: testPollInterval,
 		}
 
 		obj := &v1alpha1.ClickhouseUser{}
@@ -2681,9 +2589,7 @@ func TestReconciler_handleObserveError(t *testing.T) {
 	t.Run("Requeues on retryable Aiven error", func(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder: recorder,
-			},
+			Recorder: recorder,
 		}
 
 		obj := &v1alpha1.ClickhouseUser{}
@@ -2699,9 +2605,7 @@ func TestReconciler_handleObserveError(t *testing.T) {
 	t.Run("Returns error on non-retryable error", func(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder: recorder,
-			},
+			Recorder: recorder,
 		}
 
 		obj := &v1alpha1.ClickhouseUser{}
@@ -2756,9 +2660,7 @@ func TestReconciler_resolveK8sRefs(t *testing.T) {
 		// Intentionally do NOT register v1alpha1 types to force Scheme.New to fail.
 
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Scheme: scheme,
-			},
+			Scheme: scheme,
 		}
 
 		obj := newObjectFromYAML[v1alpha1.PostgreSQL](t, yamlPostgresWithRef)
@@ -2776,10 +2678,8 @@ func TestReconciler_resolveK8sRefs(t *testing.T) {
 	t.Run("Error if dependency kind is disabled", func(t *testing.T) {
 		// No client: the ref is rejected before any Get, so no informer starts for the disabled kind.
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Scheme:       scheme,
-				EnabledKinds: kindSet{"PostgreSQL": true},
-			},
+			Scheme:       scheme,
+			EnabledKinds: kindSet{"PostgreSQL": true},
 		}
 
 		obj := newObjectFromYAML[v1alpha1.PostgreSQL](t, yamlPostgresWithRef)
@@ -2797,9 +2697,7 @@ func TestReconciler_resolveK8sRefs(t *testing.T) {
 		scheme.AddKnownTypeWithName(gvk, &struct{ runtime.Object }{})
 
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Scheme: scheme,
-			},
+			Scheme: scheme,
 		}
 
 		obj := newObjectFromYAML[v1alpha1.PostgreSQL](t, yamlPostgresWithRef)
@@ -2823,10 +2721,8 @@ func TestReconciler_resolveK8sRefs(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Client: k8sClient,
-				Scheme: scheme,
-			},
+			Client: k8sClient,
+			Scheme: scheme,
 		}
 
 		requeue, err := r.resolveK8sRefs(t.Context(), obj)
@@ -2841,10 +2737,8 @@ func TestReconciler_resolveK8sRefs(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Client: k8sClient,
-				Scheme: scheme,
-			},
+			Client: k8sClient,
+			Scheme: scheme,
 		}
 
 		obj := newObjectFromYAML[v1alpha1.PostgreSQL](t, yamlPostgresWithRef)
@@ -2864,10 +2758,8 @@ func TestReconciler_resolveK8sRefs(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Client: k8sClient,
-				Scheme: scheme,
-			},
+			Client: k8sClient,
+			Scheme: scheme,
 		}
 
 		requeue, err := r.resolveK8sRefs(t.Context(), obj)
@@ -2886,10 +2778,8 @@ func TestReconciler_resolveK8sRefs(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.PostgreSQL]{
-			Controller: Controller{
-				Client: k8sClient,
-				Scheme: scheme,
-			},
+			Client: k8sClient,
+			Scheme: scheme,
 		}
 
 		requeue, err := r.resolveK8sRefs(t.Context(), obj)
@@ -2927,9 +2817,7 @@ func TestReconciler_persistReconcileState(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 		}
 
 		obj := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUser)
@@ -2952,9 +2840,7 @@ func TestReconciler_persistReconcileState(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 		}
 
 		obj := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUser)
@@ -2986,9 +2872,7 @@ func TestReconciler_persistReconcileState(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 		}
 
 		obj := &v1alpha1.ClickhouseUser{}
@@ -3022,9 +2906,7 @@ func TestReconciler_persistReconcileState(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 		}
 
 		obj := &v1alpha1.ClickhouseUser{}
@@ -3056,9 +2938,7 @@ func TestReconciler_persistReconcileState(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 		}
 
 		latest := &v1alpha1.ClickhouseUser{}
@@ -3095,9 +2975,7 @@ func TestReconciler_persistReconcileState(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 		}
 
 		obj := &v1alpha1.ClickhouseUser{}
@@ -3132,9 +3010,7 @@ func TestReconciler_persistReconcileState(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 		}
 
 		obj := &v1alpha1.ClickhouseUser{}
@@ -3171,9 +3047,7 @@ func TestReconciler_persistReconcileState(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 		}
 
 		obj := &v1alpha1.ClickhouseUser{}
@@ -3224,9 +3098,7 @@ func TestReconciler_persistReconcileState(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 		}
 
 		orig := obj.DeepCopy()
@@ -3264,10 +3136,8 @@ func TestReconciler_persistReconcileState(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-				Scheme: scheme,
-			},
+			Client: k8sClient,
+			Scheme: scheme,
 		}
 
 		obj := &v1alpha1.ClickhouseUser{}
@@ -3306,12 +3176,10 @@ func TestReconciler_newAivenClient(t *testing.T) {
 		m.On("newAivenGeneratedClient", "default-token", "v1.30.0", "v0.0.0-test").Return((*struct{ avngen.Client })(nil), assert.AnError).Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-			},
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 		}
 
@@ -3334,11 +3202,9 @@ func TestReconciler_newAivenClient(t *testing.T) {
 		m.On("newAivenGeneratedClient", "default-token", "v1.30.0", "v0.0.0-test").Return(cl, nil).Once()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-			},
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
 			newAivenGeneratedClient: mockNewAivenGeneratedClient(m),
 		}
 
@@ -3360,9 +3226,7 @@ func TestReconciler_resolveToken(t *testing.T) {
 
 	t.Run("Uses default token when configured", func(t *testing.T) {
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				DefaultToken: "default-token",
-			},
+			DefaultToken: "default-token",
 		}
 
 		obj := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUserWithAuth)
@@ -3391,10 +3255,8 @@ func TestReconciler_resolveToken(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Recorder: recorder,
-			},
+			Client:   k8sClient,
+			Recorder: recorder,
 		}
 
 		obj := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUserWithAuth)
@@ -3417,9 +3279,7 @@ func TestReconciler_resolveToken(t *testing.T) {
 		obj := newObjectFromYAML[v1alpha1.ClickhouseUser](t, yamlClickhouseUserWithAuth)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-			},
+			Client: k8sClient,
 		}
 
 		token, err := r.resolveToken(t.Context(), obj)
@@ -3441,9 +3301,7 @@ func TestReconciler_createResource(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder: recorder,
-			},
+			Recorder: recorder,
 		}
 
 		c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
@@ -3465,9 +3323,7 @@ func TestReconciler_createResource(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder: recorder,
-			},
+			Recorder: recorder,
 		}
 
 		c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
@@ -3512,13 +3368,11 @@ func TestReconciler_createResource(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:       k8sClient,
-				Scheme:       scheme,
-				Recorder:     recorder,
-				PollInterval: testPollInterval,
-			},
-			newSecret: newSecret,
+			Client:       k8sClient,
+			Scheme:       scheme,
+			Recorder:     recorder,
+			PollInterval: testPollInterval,
+			newSecret:    newSecret,
 		}
 
 		c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
@@ -3564,10 +3418,8 @@ func TestReconciler_createResource(t *testing.T) {
 		obj.Annotations = map[string]string{appliedGenerationAnnotation: "4"}
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder:     record.NewFakeRecorder(10),
-				PollInterval: testPollInterval,
-			},
+			Recorder:     record.NewFakeRecorder(10),
+			PollInterval: testPollInterval,
 		}
 
 		c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
@@ -3593,13 +3445,11 @@ func TestReconciler_createResource(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:       k8sClient,
-				Scheme:       scheme,
-				Recorder:     recorder,
-				PollInterval: testPollInterval,
-			},
-			newSecret: newSecret,
+			Client:       k8sClient,
+			Scheme:       scheme,
+			Recorder:     recorder,
+			PollInterval: testPollInterval,
+			newSecret:    newSecret,
 		}
 
 		c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
@@ -3684,10 +3534,8 @@ func TestReconciler_updateResource(t *testing.T) {
 				recorder := record.NewFakeRecorder(10)
 
 				r := &Reconciler[*v1alpha1.ClickhouseUser]{
-					Controller: Controller{
-						Recorder:     recorder,
-						PollInterval: testPollInterval,
-					},
+					Recorder:     recorder,
+					PollInterval: testPollInterval,
 				}
 
 				c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
@@ -3719,9 +3567,7 @@ func TestReconciler_updateResource(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder: recorder,
-			},
+			Recorder: recorder,
 		}
 
 		c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
@@ -3743,9 +3589,7 @@ func TestReconciler_updateResource(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder: recorder,
-			},
+			Recorder: recorder,
 		}
 
 		c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
@@ -3774,9 +3618,7 @@ func TestReconciler_updateResource(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder: recorder,
-			},
+			Recorder: recorder,
 		}
 
 		conflict := apierrors.NewConflict(
@@ -3816,13 +3658,11 @@ func TestReconciler_updateResource(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:       k8sClient,
-				Scheme:       scheme,
-				Recorder:     recorder,
-				PollInterval: testPollInterval,
-			},
-			newSecret: newSecret,
+			Client:       k8sClient,
+			Scheme:       scheme,
+			Recorder:     recorder,
+			PollInterval: testPollInterval,
+			newSecret:    newSecret,
 		}
 
 		c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
@@ -3872,13 +3712,11 @@ func TestReconciler_updateResource(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:       k8sClient,
-				Scheme:       scheme,
-				Recorder:     recorder,
-				PollInterval: testPollInterval,
-			},
-			newSecret: newSecret,
+			Client:       k8sClient,
+			Scheme:       scheme,
+			Recorder:     recorder,
+			PollInterval: testPollInterval,
+			newSecret:    newSecret,
 		}
 
 		c := NewMockAivenController[*v1alpha1.ClickhouseUser](t)
@@ -3913,11 +3751,9 @@ func TestReconciler_updateResource(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: record.NewFakeRecorder(10),
-			},
+			Client:    k8sClient,
+			Scheme:    scheme,
+			Recorder:  record.NewFakeRecorder(10),
 			newSecret: newSecret,
 		}
 
@@ -3983,9 +3819,7 @@ func TestReconciler_publishSecretDetails(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Recorder: recorder,
-			},
+			Recorder: recorder,
 		}
 
 		err := r.publishSecretDetails(t.Context(), obj, map[string]string{"FOO": "foo"}, false)
@@ -3999,10 +3833,8 @@ func TestReconciler_publishSecretDetails(t *testing.T) {
 
 	t.Run("Logs warning when object does not implement secret target", func(t *testing.T) {
 		obj := &testManagedWithoutSecretTarget{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "test-object",
-				Namespace: "default",
-			},
+			Name:      "test-object",
+			Namespace: "default",
 		}
 
 		r := &Reconciler[*testManagedWithoutSecretTarget]{}
@@ -4040,11 +3872,9 @@ func TestReconciler_publishSecretDetails(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
+			Client:    k8sClient,
+			Scheme:    scheme,
+			Recorder:  recorder,
 			newSecret: newSecret,
 		}
 
@@ -4096,11 +3926,9 @@ func TestReconciler_publishSecretDetails(t *testing.T) {
 		recorder := record.NewFakeRecorder(10)
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   k8sClient,
-				Scheme:   scheme,
-				Recorder: recorder,
-			},
+			Client:    k8sClient,
+			Scheme:    scheme,
+			Recorder:  recorder,
 			newSecret: newSecret,
 		}
 
@@ -4135,10 +3963,8 @@ func TestReconciler_publishSecretDetails(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-				Scheme: scheme,
-			},
+			Client:    k8sClient,
+			Scheme:    scheme,
 			newSecret: newSecret,
 		}
 
@@ -4153,10 +3979,8 @@ func TestReconciler_publishSecretDetails(t *testing.T) {
 		}
 
 		m.On("newConnInfoSecret", mock.Anything, mock.Anything, mock.Anything).Return(&corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      obj.Name,
-				Namespace: obj.Namespace,
-			},
+			Name:      obj.Name,
+			Namespace: obj.Namespace,
 			Data: map[string][]byte{
 				"BIN": []byte("bin"),
 			},
@@ -4231,14 +4055,12 @@ func TestReconciler_reconcileDeletion(t *testing.T) {
 		controllerFactory func(avngen.Client) AivenController[*v1alpha1.ClickhouseUser],
 	) *Reconciler[*v1alpha1.ClickhouseUser] {
 		return &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:          k8sClient,
-				Scheme:          scheme,
-				Recorder:        recorder,
-				DefaultToken:    "default-token",
-				KubeVersion:     "v1.30.0",
-				OperatorVersion: "v0.0.0-test",
-			},
+			Client:                  k8sClient,
+			Scheme:                  scheme,
+			Recorder:                recorder,
+			DefaultToken:            "default-token",
+			KubeVersion:             "v1.30.0",
+			OperatorVersion:         "v0.0.0-test",
 			newAivenGeneratedClient: clientFactory,
 			newController:           controllerFactory,
 		}
@@ -4565,7 +4387,7 @@ func TestReconciler_reconcileDeletion(t *testing.T) {
 			WithObjects(obj).
 			Build()
 
-		r := &Reconciler[*v1alpha1.ClickhouseUser]{Controller: Controller{Client: k8sClient}}
+		r := &Reconciler[*v1alpha1.ClickhouseUser]{Client: k8sClient}
 
 		res, err := r.reconcileDeletion(t.Context(), obj)
 		require.NoError(t, err)
@@ -4591,10 +4413,8 @@ func TestReconciler_reconcileDeletion(t *testing.T) {
 			Build()
 
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client: k8sClient,
-				Scheme: scheme,
-			},
+			Client: k8sClient,
+			Scheme: scheme,
 		}
 
 		res, err := r.reconcileDeletion(t.Context(), obj)
@@ -4710,12 +4530,10 @@ func TestReconciler_SetupWithManager(t *testing.T) {
 
 		recorder := record.NewFakeRecorder(10)
 		r := &Reconciler[*v1alpha1.ClickhouseUser]{
-			Controller: Controller{
-				Client:   mgr.GetClient(),
-				Scheme:   mgr.GetScheme(),
-				Recorder: recorder,
-			},
-			newObj: func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
+			Client:   mgr.GetClient(),
+			Scheme:   mgr.GetScheme(),
+			Recorder: recorder,
+			newObj:   func() *v1alpha1.ClickhouseUser { return &v1alpha1.ClickhouseUser{} },
 		}
 
 		err := r.SetupWithManager(mgr)
@@ -4729,10 +4547,8 @@ func TestReconciler_SetupWithManager(t *testing.T) {
 		mgr := newManager(t, restMapper)
 
 		r := &Reconciler[*v1alpha1.KafkaTopic]{
-			Controller: Controller{
-				Client: mgr.GetClient(),
-				Scheme: mgr.GetScheme(),
-			},
+			Client: mgr.GetClient(),
+			Scheme: mgr.GetScheme(),
 			newObj: func() *v1alpha1.KafkaTopic { return &v1alpha1.KafkaTopic{} },
 		}
 
@@ -4747,10 +4563,8 @@ func TestReconciler_SetupWithManager(t *testing.T) {
 		mgr := newManager(t, restMapper)
 
 		r := &Reconciler[*v1alpha1.KafkaTopic]{
-			Controller: Controller{
-				Client: mgr.GetClient(),
-				Scheme: mgr.GetScheme(),
-			},
+			Client: mgr.GetClient(),
+			Scheme: mgr.GetScheme(),
 			newObj: func() *v1alpha1.KafkaTopic { return &v1alpha1.KafkaTopic{} },
 			options: &ctrlcontroller.Options{
 				MaxConcurrentReconciles: 2,
@@ -4767,10 +4581,8 @@ func TestReconciler_SetupWithManager(t *testing.T) {
 		called := false
 
 		r := (&Reconciler[*v1alpha1.KafkaTopic]{
-			Controller: Controller{
-				Client: mgr.GetClient(),
-				Scheme: mgr.GetScheme(),
-			},
+			Client: mgr.GetClient(),
+			Scheme: mgr.GetScheme(),
 		}).WithIndexes(func(context.Context, ctrl.Manager) error {
 			called = true
 			return assert.AnError
@@ -4789,10 +4601,8 @@ func TestReconciler_SetupWithManager(t *testing.T) {
 		calls := 0
 
 		r := (&Reconciler[*v1alpha1.KafkaTopic]{
-			Controller: Controller{
-				Client: mgr.GetClient(),
-				Scheme: mgr.GetScheme(),
-			},
+			Client: mgr.GetClient(),
+			Scheme: mgr.GetScheme(),
 			newObj: func() *v1alpha1.KafkaTopic { return &v1alpha1.KafkaTopic{} },
 		}).WithWatches(func(b *builder.Builder) *builder.Builder {
 			calls++

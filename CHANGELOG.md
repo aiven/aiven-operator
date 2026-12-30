@@ -6,6 +6,7 @@
   Enable or disable the Vertex AI (google_cloud) connector for externally hosted models
 - Add `Valkey` field `userConfig.valkey_forkless_save`, type `boolean`: Take RDB snapshots without the
   `fork` system call, avoiding the copy-on-write memory spike and the fork pause
+- Upgrade to Go `1.27`, `sigs.k8s.io/controller-runtime` `v0.23.3` and the Kubernetes libraries `v0.35`
 
 ## v0.52.0 - 2026-12-23
 

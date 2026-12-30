@@ -30,8 +30,8 @@ func TestKafkaConnectorReconciler(t *testing.T) {
 	// matching Kubernetes secret so buildConnectorConfig's fromSecret lookup resolves.
 	newConnectorSecret := func() *corev1.Secret {
 		return &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "os-secret", Namespace: "default"},
-			Data:       map[string][]byte{"OPENSEARCH_URI": []byte("https://example:9200")},
+			Name: "os-secret", Namespace: "default",
+			Data: map[string][]byte{"OPENSEARCH_URI": []byte("https://example:9200")},
 		}
 	}
 
@@ -73,7 +73,7 @@ func TestKafkaConnectorReconciler(t *testing.T) {
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{Name: conn.Name, Namespace: conn.Namespace},
+			Name: conn.Name, Namespace: conn.Namespace,
 		})
 		return r, res, err
 	}

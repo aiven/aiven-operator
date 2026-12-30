@@ -74,10 +74,8 @@ spec:
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{
-				Name:      cfg.Name,
-				Namespace: cfg.Namespace,
-			},
+			Name:      cfg.Name,
+			Namespace: cfg.Namespace,
 		})
 		return r, res, err
 	}

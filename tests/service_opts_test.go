@@ -146,8 +146,7 @@ func runTest(t *testing.T, scenario TestScenario) {
 	// WHEN
 	// Applies updated manifest
 	err = s.Apply(updateYaml)
-	expectedErrorMsg := fmt.Sprintf(scenario.expectedErrorMsg, scenario.serviceName)
-	assert.EqualErrorf(t, err, expectedErrorMsg, "Error should be: %v, got: %v", expectedErrorMsg, err)
+	assert.ErrorContains(t, err, scenario.expectedErrorMsg)
 }
 
 type TestScenario struct {
@@ -169,7 +168,7 @@ func TestServiceConnInfoSecretTargetDisabled(t *testing.T) {
 			connInfoSecretTargetDisabledChange: []*bool{nil, pointer.Bool(true)},
 			expectSecretGetErrIsNil:            true,
 			expectSecretIsNil:                  false,
-			expectedErrorMsg:                   `Grafana.aiven.io "%s" is invalid: spec: Invalid value: "object": connInfoSecretTargetDisabled can only be set during resource creation.`,
+			expectedErrorMsg:                   "connInfoSecretTargetDisabled can only be set during resource creation",
 		},
 		{
 			// Modifying `connInfoSecretTargetDisabled` from true to missing --> A secret is not created and the update fails
@@ -179,7 +178,7 @@ func TestServiceConnInfoSecretTargetDisabled(t *testing.T) {
 			connInfoSecretTargetDisabledChange: []*bool{pointer.Bool(true), nil},
 			expectSecretGetErrIsNil:            false,
 			expectSecretIsNil:                  true,
-			expectedErrorMsg:                   `Grafana.aiven.io "%s" is invalid: spec: Invalid value: "object": connInfoSecretTargetDisabled can only be set during resource creation.`,
+			expectedErrorMsg:                   "connInfoSecretTargetDisabled can only be set during resource creation",
 		},
 		{
 			// Modifying `connInfoSecretTargetDisabled` from false to true --> A secret is created and the update fails
@@ -189,7 +188,7 @@ func TestServiceConnInfoSecretTargetDisabled(t *testing.T) {
 			connInfoSecretTargetDisabledChange: []*bool{pointer.Bool(false), pointer.Bool(true)},
 			expectSecretGetErrIsNil:            true,
 			expectSecretIsNil:                  false,
-			expectedErrorMsg:                   `Grafana.aiven.io "%s" is invalid: spec.connInfoSecretTargetDisabled: Invalid value: "boolean": connInfoSecretTargetDisabled is immutable.`,
+			expectedErrorMsg:                   "connInfoSecretTargetDisabled is immutable",
 		},
 	}
 

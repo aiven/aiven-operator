@@ -50,7 +50,7 @@ lint:
 
 runtimes:
   enabled:
-    - go@1.26.0
+    - go@1.27.5
     - node@22.16.0
     - python@3.14.4
 

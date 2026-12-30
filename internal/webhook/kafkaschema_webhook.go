@@ -6,10 +6,8 @@ import (
 	"context"
 	"errors"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	"github.com/aiven/aiven-operator/api/v1alpha1"
@@ -19,8 +17,7 @@ import (
 var kafkaschemalog = logf.Log.WithName("kafkaschema-resource")
 
 func SetupKafkaSchemaWebhook(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).
-		For(&v1alpha1.KafkaSchema{}).
+	return ctrl.NewWebhookManagedBy(mgr, &v1alpha1.KafkaSchema{}).
 		WithDefaulter(&KafkaSchemaWebhook{}).
 		WithValidator(&KafkaSchemaWebhook{}).
 		Complete()
@@ -30,31 +27,27 @@ type KafkaSchemaWebhook struct{}
 
 //+kubebuilder:webhook:path=/mutate-aiven-io-v1alpha1-kafkaschema,mutating=true,failurePolicy=fail,groups=aiven.io,resources=kafkaschemas,verbs=create;update,versions=v1alpha1,name=mkafkaschema.kb.io,sideEffects=none,admissionReviewVersions=v1
 
-var _ webhook.CustomDefaulter = &KafkaSchemaWebhook{}
+var _ admission.Defaulter[*v1alpha1.KafkaSchema] = &KafkaSchemaWebhook{}
 
-// Default implements webhook.CustomDefaulter so a webhook will be registered for the type
-func (h *KafkaSchemaWebhook) Default(_ context.Context, obj runtime.Object) error {
-	in := obj.(*v1alpha1.KafkaSchema)
+// Default implements admission.Defaulter so a webhook will be registered for the type
+func (h *KafkaSchemaWebhook) Default(_ context.Context, in *v1alpha1.KafkaSchema) error {
 	kafkaschemalog.Info("default", "name", in.Name)
 	return nil
 }
 
 //+kubebuilder:webhook:verbs=create;update,path=/validate-aiven-io-v1alpha1-kafkaschema,mutating=false,failurePolicy=fail,groups=aiven.io,resources=kafkaschemas,versions=v1alpha1,name=vkafkaschema.kb.io,sideEffects=none,admissionReviewVersions=v1
 
-var _ webhook.CustomValidator = &KafkaSchemaWebhook{}
+var _ admission.Validator[*v1alpha1.KafkaSchema] = &KafkaSchemaWebhook{}
 
-// ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type
-func (h *KafkaSchemaWebhook) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	in := obj.(*v1alpha1.KafkaSchema)
+// ValidateCreate implements admission.Validator so a webhook will be registered for the type
+func (h *KafkaSchemaWebhook) ValidateCreate(_ context.Context, in *v1alpha1.KafkaSchema) (admission.Warnings, error) {
 	kafkaschemalog.Info("validate create", "name", in.Name)
 
 	return nil, nil
 }
 
-// ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type
-func (h *KafkaSchemaWebhook) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	in := newObj.(*v1alpha1.KafkaSchema)
-	old := oldObj.(*v1alpha1.KafkaSchema)
+// ValidateUpdate implements admission.Validator so a webhook will be registered for the type
+func (h *KafkaSchemaWebhook) ValidateUpdate(_ context.Context, old, in *v1alpha1.KafkaSchema) (admission.Warnings, error) {
 	kafkaschemalog.Info("validate update", "name", in.Name)
 
 	if in.Spec.Project != old.Spec.Project {
@@ -72,9 +65,8 @@ func (h *KafkaSchemaWebhook) ValidateUpdate(_ context.Context, oldObj, newObj ru
 	return nil, nil
 }
 
-// ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type
-func (h *KafkaSchemaWebhook) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	in := obj.(*v1alpha1.KafkaSchema)
+// ValidateDelete implements admission.Validator so a webhook will be registered for the type
+func (h *KafkaSchemaWebhook) ValidateDelete(_ context.Context, in *v1alpha1.KafkaSchema) (admission.Warnings, error) {
 	kafkaschemalog.Info("validate delete", "name", in.Name)
 
 	return nil, nil

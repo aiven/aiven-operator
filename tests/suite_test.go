@@ -21,6 +21,7 @@ import (
 	"k8s.io/client-go/kubernetes/scheme"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/config"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
@@ -106,6 +107,8 @@ func setupSuite(ctx context.Context) (*envtest.Environment, error) {
 
 	mgr, err := ctrl.NewManager(c, ctrl.Options{
 		Scheme: scheme.Scheme,
+		// Same work queue as main.go.
+		Controller: config.Controller{UsePriorityQueue: new(false)},
 		Metrics: metricsserver.Options{
 			BindAddress: "0",
 		},

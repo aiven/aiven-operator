@@ -52,9 +52,9 @@ make build
 To run the operator locally, first create a local k8s cluster with `kind`:
 
 ```{ .sh .no-copy }
-$ kind create cluster --image kindest/node:v1.26.6 --wait 5m
+$ kind create cluster --image kindest/node:v1.35.8 --wait 5m
 Creating cluster "kind" ...
- ✓ Ensuring node image (kindest/node:v1.26.6) 🖼
+ ✓ Ensuring node image (kindest/node:v1.35.8) 🖼
  ✓ Preparing nodes 📦
  ✓ Writing configuration 📜
  ✓ Starting control-plane 🕹️

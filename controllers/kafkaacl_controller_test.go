@@ -58,10 +58,8 @@ func runKafkaACLScenario(
 	r.jitter = nil // deterministic RequeueAfter
 
 	res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      acl.Name,
-			Namespace: acl.Namespace,
-		},
+		Name:      acl.Name,
+		Namespace: acl.Namespace,
 	})
 	return r, res, err
 }

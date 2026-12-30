@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	ctrl "sigs.k8s.io/controller-runtime"
@@ -115,10 +114,8 @@ func TestConnInfoSecretRefIndexFunc(t *testing.T) {
 		{
 			name: "ServiceUser with secretSource",
 			resource: &v1alpha1.ServiceUser{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-user",
-					Namespace: "default",
-				},
+				Name:      "test-user",
+				Namespace: "default",
 				Spec: v1alpha1.ServiceUserSpec{
 					ConnInfoSecretSource: &v1alpha1.ConnInfoSecretSource{
 						Name:        "my-secret",
@@ -131,10 +128,8 @@ func TestConnInfoSecretRefIndexFunc(t *testing.T) {
 		{
 			name: "ServiceUser without secretSource",
 			resource: &v1alpha1.ServiceUser{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-user",
-					Namespace: "default",
-				},
+				Name:      "test-user",
+				Namespace: "default",
 				Spec: v1alpha1.ServiceUserSpec{
 					ConnInfoSecretSource: nil,
 				},
@@ -144,10 +139,8 @@ func TestConnInfoSecretRefIndexFunc(t *testing.T) {
 		{
 			name: "ClickhouseUser with secretSource",
 			resource: &v1alpha1.ClickhouseUser{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-ch-user",
-					Namespace: "default",
-				},
+				Name:      "test-ch-user",
+				Namespace: "default",
 				Spec: v1alpha1.ClickhouseUserSpec{
 					ConnInfoSecretSource: &v1alpha1.ConnInfoSecretSource{
 						Name:        "ch-secret",
@@ -160,10 +153,8 @@ func TestConnInfoSecretRefIndexFunc(t *testing.T) {
 		{
 			name: "Non-SecretSourceResource",
 			resource: &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-secret",
-					Namespace: "default",
-				},
+				Name:      "test-secret",
+				Namespace: "default",
 			},
 			expected: nil,
 		},
@@ -189,10 +180,8 @@ func TestSecretWatchController_resourceMatchesSecret(t *testing.T) {
 		{
 			name: "ServiceUser matches secret in same namespace",
 			resource: &v1alpha1.ServiceUser{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-user",
-					Namespace: "default",
-				},
+				Name:      "test-user",
+				Namespace: "default",
 				Spec: v1alpha1.ServiceUserSpec{
 					ConnInfoSecretSource: &v1alpha1.ConnInfoSecretSource{
 						Name:        "my-secret",
@@ -201,20 +190,16 @@ func TestSecretWatchController_resourceMatchesSecret(t *testing.T) {
 				},
 			},
 			secret: &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "my-secret",
-					Namespace: "default",
-				},
+				Name:      "my-secret",
+				Namespace: "default",
 			},
 			expected: true,
 		},
 		{
 			name: "ServiceUser does not match different secret name",
 			resource: &v1alpha1.ServiceUser{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-user",
-					Namespace: "default",
-				},
+				Name:      "test-user",
+				Namespace: "default",
 				Spec: v1alpha1.ServiceUserSpec{
 					ConnInfoSecretSource: &v1alpha1.ConnInfoSecretSource{
 						Name:        "different-secret",
@@ -223,20 +208,16 @@ func TestSecretWatchController_resourceMatchesSecret(t *testing.T) {
 				},
 			},
 			secret: &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "my-secret",
-					Namespace: "default",
-				},
+				Name:      "my-secret",
+				Namespace: "default",
 			},
 			expected: false,
 		},
 		{
 			name: "ClickhouseUser matches secret",
 			resource: &v1alpha1.ClickhouseUser{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-ch-user",
-					Namespace: "default",
-				},
+				Name:      "test-ch-user",
+				Namespace: "default",
 				Spec: v1alpha1.ClickhouseUserSpec{
 					ConnInfoSecretSource: &v1alpha1.ConnInfoSecretSource{
 						Name:        "ch-secret",
@@ -245,29 +226,23 @@ func TestSecretWatchController_resourceMatchesSecret(t *testing.T) {
 				},
 			},
 			secret: &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "ch-secret",
-					Namespace: "default",
-				},
+				Name:      "ch-secret",
+				Namespace: "default",
 			},
 			expected: true,
 		},
 		{
 			name: "Resource without ConnInfoSecretSource",
 			resource: &v1alpha1.ServiceUser{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-user",
-					Namespace: "default",
-				},
+				Name:      "test-user",
+				Namespace: "default",
 				Spec: v1alpha1.ServiceUserSpec{
 					ConnInfoSecretSource: nil,
 				},
 			},
 			secret: &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "my-secret",
-					Namespace: "default",
-				},
+				Name:      "my-secret",
+				Namespace: "default",
 			},
 			expected: false,
 		},
@@ -302,10 +277,8 @@ func TestSecretWatchController_triggerReconciliation(t *testing.T) {
 		{
 			name: "trigger reconciliation for ServiceUser",
 			resource: &v1alpha1.ServiceUser{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-user",
-					Namespace: "default",
-				},
+				Name:      "test-user",
+				Namespace: "default",
 				Spec: v1alpha1.ServiceUserSpec{
 					ConnInfoSecretSource: &v1alpha1.ConnInfoSecretSource{
 						Name:        "my-secret",
@@ -318,10 +291,8 @@ func TestSecretWatchController_triggerReconciliation(t *testing.T) {
 		{
 			name: "trigger reconciliation for ClickhouseUser",
 			resource: &v1alpha1.ClickhouseUser{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-ch-user",
-					Namespace: "default",
-				},
+				Name:      "test-ch-user",
+				Namespace: "default",
 				Spec: v1alpha1.ClickhouseUserSpec{
 					ConnInfoSecretSource: &v1alpha1.ConnInfoSecretSource{
 						Name:        "ch-secret",
@@ -383,22 +354,18 @@ func TestAnnotationHandling(t *testing.T) {
 		secretName := "annotation-test-secret"
 
 		sourceSecret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      secretName,
-				Namespace: namespace,
-			},
+			Name:      secretName,
+			Namespace: namespace,
 			Data: map[string][]byte{
 				"password": []byte("annotation-password-123"),
 			},
 		}
 
 		serviceUser := &v1alpha1.ServiceUser{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "annotation-service-user",
-				Namespace: namespace,
-				Annotations: map[string]string{
-					"existing-annotation": "existing-value",
-				},
+			Name:      "annotation-service-user",
+			Namespace: namespace,
+			Annotations: map[string]string{
+				"existing-annotation": "existing-value",
 			},
 			Spec: v1alpha1.ServiceUserSpec{
 				ConnInfoSecretSource: &v1alpha1.ConnInfoSecretSource{
@@ -440,10 +407,8 @@ func TestAnnotationHandling(t *testing.T) {
 		namespace := "test-namespace"
 
 		serviceUser := &v1alpha1.ServiceUser{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "timestamp-service-user",
-				Namespace: namespace,
-			},
+			Name:      "timestamp-service-user",
+			Namespace: namespace,
 			Spec: v1alpha1.ServiceUserSpec{
 				ConnInfoSecretSource: &v1alpha1.ConnInfoSecretSource{
 					Name:        "test-secret",
@@ -488,18 +453,18 @@ func TestSecretWatchController_findResourcesUsingSecret(t *testing.T) {
 
 	source := &v1alpha1.ConnInfoSecretSource{Name: "my-secret", PasswordKey: "password"}
 	serviceUser := &v1alpha1.ServiceUser{
-		ObjectMeta: metav1.ObjectMeta{Name: "su", Namespace: "default"},
-		Spec:       v1alpha1.ServiceUserSpec{ConnInfoSecretSource: source},
+		Name: "su", Namespace: "default",
+		Spec: v1alpha1.ServiceUserSpec{ConnInfoSecretSource: source},
 	}
 	clickhouseUser := &v1alpha1.ClickhouseUser{
-		ObjectMeta: metav1.ObjectMeta{Name: "chu", Namespace: "default"},
-		Spec:       v1alpha1.ClickhouseUserSpec{ConnInfoSecretSource: source},
+		Name: "chu", Namespace: "default",
+		Spec: v1alpha1.ClickhouseUserSpec{ConnInfoSecretSource: source},
 	}
 	otherNamespace := &v1alpha1.ServiceUser{
-		ObjectMeta: metav1.ObjectMeta{Name: "su", Namespace: "other"},
-		Spec:       v1alpha1.ServiceUserSpec{ConnInfoSecretSource: source},
+		Name: "su", Namespace: "other",
+		Spec: v1alpha1.ServiceUserSpec{ConnInfoSecretSource: source},
 	}
-	secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "my-secret", Namespace: "default"}}
+	secret := &corev1.Secret{Name: "my-secret", Namespace: "default"}
 
 	newController := func(sources []secretSourceKind) *SecretWatchController {
 		return &SecretWatchController{

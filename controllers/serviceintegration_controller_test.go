@@ -261,10 +261,8 @@ func TestServiceIntegrationReconciler(t *testing.T) {
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{
-				Name:      si.Name,
-				Namespace: si.Namespace,
-			},
+			Name:      si.Name,
+			Namespace: si.Namespace,
 		})
 		return r, res, err
 	}
@@ -584,13 +582,11 @@ spec:
 		si.Generation = 1
 
 		endpoint := &v1alpha1.ServiceIntegrationEndpoint{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "test-endpoint",
-				Namespace: si.Namespace,
-				Annotations: map[string]string{
-					processedGenerationAnnotation: "1",
-					instanceIsRunningAnnotation:   "true",
-				},
+			Name:      "test-endpoint",
+			Namespace: si.Namespace,
+			Annotations: map[string]string{
+				processedGenerationAnnotation: "1",
+				instanceIsRunningAnnotation:   "true",
 			},
 			Spec: v1alpha1.ServiceIntegrationEndpointSpec{
 				ProjectDependant: v1alpha1.ProjectDependant{
@@ -662,13 +658,11 @@ spec:
 		si.Generation = 1
 
 		endpoint := &v1alpha1.ServiceIntegrationEndpoint{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "test-endpoint",
-				Namespace: si.Namespace,
-				Annotations: map[string]string{
-					processedGenerationAnnotation: "1",
-					instanceIsRunningAnnotation:   "true",
-				},
+			Name:      "test-endpoint",
+			Namespace: si.Namespace,
+			Annotations: map[string]string{
+				processedGenerationAnnotation: "1",
+				instanceIsRunningAnnotation:   "true",
 			},
 			Spec: v1alpha1.ServiceIntegrationEndpointSpec{
 				ProjectDependant: v1alpha1.ProjectDependant{
@@ -703,13 +697,11 @@ spec:
 		si.Generation = 1
 
 		endpoint := &v1alpha1.ServiceIntegrationEndpoint{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "test-endpoint",
-				Namespace: si.Namespace,
-				Annotations: map[string]string{
-					processedGenerationAnnotation: "1",
-					instanceIsRunningAnnotation:   "true",
-				},
+			Name:      "test-endpoint",
+			Namespace: si.Namespace,
+			Annotations: map[string]string{
+				processedGenerationAnnotation: "1",
+				instanceIsRunningAnnotation:   "true",
 			},
 			Spec: v1alpha1.ServiceIntegrationEndpointSpec{
 				ProjectDependant: v1alpha1.ProjectDependant{

@@ -56,7 +56,7 @@ func TestProjectVPCReconciler(t *testing.T) {
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{Name: vpcObj.Name, Namespace: vpcObj.Namespace},
+			Name: vpcObj.Name, Namespace: vpcObj.Namespace,
 		})
 		return r, res, err
 	}

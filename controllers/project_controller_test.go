@@ -65,6 +65,7 @@ spec:
 			Client: fake.NewClientBuilder().
 				WithScheme(scheme).
 				WithStatusSubresource(&v1alpha1.Project{}).
+				WithInterceptorFuncs(cachedTypeMeta(scheme)).
 				WithObjects(objects...).
 				Build(),
 			Scheme:       scheme,
@@ -78,10 +79,8 @@ spec:
 		r.jitter = nil // deterministic RequeueAfter
 
 		res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-			NamespacedName: types.NamespacedName{
-				Name:      project.Name,
-				Namespace: project.Namespace,
-			},
+			Name:      project.Name,
+			Namespace: project.Namespace,
 		})
 		return r, res, err
 	}

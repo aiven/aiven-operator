@@ -67,10 +67,8 @@ func runKafkaQuotaScenario(
 	r.jitter = nil // deterministic RequeueAfter
 
 	res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      quota.Name,
-			Namespace: quota.Namespace,
-		},
+		Name:      quota.Name,
+		Namespace: quota.Namespace,
 	})
 	return r, res, err
 }

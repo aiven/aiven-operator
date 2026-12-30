@@ -608,10 +608,8 @@ func (r *Reconciler[T]) publishSecretDetails(ctx context.Context, obj T, details
 
 	goalSecret := r.newSecret(withSecret, details, false)
 	secret := &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      goalSecret.Name,
-			Namespace: goalSecret.Namespace,
-		},
+		Name:      goalSecret.Name,
+		Namespace: goalSecret.Namespace,
 	}
 	if _, err := controllerutil.CreateOrUpdate(ctx, r.Client, secret, func() error {
 		if prune {

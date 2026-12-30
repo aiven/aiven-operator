@@ -68,10 +68,8 @@ func runServiceIntegrationEndpointScenario(
 	r.jitter = nil // deterministic RequeueAfter
 
 	res, err := r.Reconcile(t.Context(), ctrlruntime.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      si.Name,
-			Namespace: si.Namespace,
-		},
+		Name:      si.Name,
+		Namespace: si.Namespace,
 	})
 	return r, res, err
 }

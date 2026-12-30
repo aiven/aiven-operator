@@ -54,7 +54,7 @@ func deleteMigrationSecret(ctx context.Context, k8s client.Writer, namespace str
 		return nil
 	}
 	secret := &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{Name: ref.Name, Namespace: namespace},
+		Name: ref.Name, Namespace: namespace,
 	}
 	if err := k8s.Delete(ctx, secret); err != nil && !apierrors.IsNotFound(err) {
 		return fmt.Errorf("failed to delete migration secret %q: %w", ref.Name, err)

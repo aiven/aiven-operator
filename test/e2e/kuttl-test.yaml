@@ -2,6 +2,7 @@ apiVersion: kuttl.dev/v1beta1
 kind: TestSuite
 timeout: 9999
 startKIND: true
+kindConfig: test/e2e/kind-config.yaml
 crdDir: config/crd/bases
 testDirs:
   - test/e2e/kafka
