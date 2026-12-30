@@ -130,9 +130,3 @@ resource "google_artifact_registry_repository" "image_repo" {
 
   depends_on = [google_project_service.artifactregistry]
 }
-
-# Enable Container Registry API
-resource "google_project_service" "containerregistry" {
-  service            = "containerregistry.googleapis.com"
-  disable_on_destroy = false
-}
