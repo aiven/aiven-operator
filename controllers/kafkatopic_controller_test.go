@@ -9,7 +9,9 @@ import (
 	"github.com/aiven/go-client-codegen/handler/service"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
+	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -318,40 +320,192 @@ func TestKafkaTopicReconciler(t *testing.T) {
 		require.Equal(t, kafkatopic.TopicStateTypeActive, got.Status.State)
 	})
 
-	t.Run("Returns error when KafkaTopic isn't visible yet but API reports it already exists", func(t *testing.T) {
-		topic := newObjectFromYAML[v1alpha1.KafkaTopic](t, yamlKafkaTopic)
-		topic.Generation = 1
-		topic.Spec.Project = "test-project-not-visible"
-		topic.Spec.ServiceName = "test-service-not-visible"
-		topic.Annotations = map[string]string{processedGenerationAnnotation: "1"}
+	t.Run("Requeues when KafkaTopic already exists but isn't listed", func(t *testing.T) {
+		const alreadyExists = "Topic test-topic already exists"
 
-		avn := avngen.NewMockClient(t)
-		avn.EXPECT().
-			ServiceGet(mock.Anything, topic.Spec.Project, topic.Spec.ServiceName).
-			Return(&service.ServiceGetOut{
-				NodeStates: []service.NodeStateOut{
-					{State: service.NodeStateTypeRunning},
-					{State: service.NodeStateTypeRunning},
-				},
-			}, nil).Once()
-		avn.EXPECT().
-			ServiceKafkaTopicList(mock.Anything, topic.Spec.Project, topic.Spec.ServiceName).
-			Return([]kafkatopic.TopicOut{}, nil).Once()
-		avn.EXPECT().
-			ServiceKafkaTopicCreate(mock.Anything, topic.Spec.Project, topic.Spec.ServiceName, mock.MatchedBy(func(in *kafkatopic.ServiceKafkaTopicCreateIn) bool {
-				return *in.Partitions == topic.Spec.Partitions &&
-					*in.Replication == topic.Spec.Replication &&
-					in.TopicName == topic.GetTopicName()
-			})).Return(newAivenError(409, "already exists")).Once()
+		// newTopic returns a generation 2 topic. An empty processed generation leaves the annotation out.
+		newTopic := func(t *testing.T, processedGeneration string, running bool) *v1alpha1.KafkaTopic {
+			t.Helper()
 
-		r, res, err := runScenario(t, topic, avn)
-		require.EqualError(t, err, `unable to create or update instance at aiven: creating Kafka topic: [409 ]: already exists`)
-		require.Equal(t, ctrlruntime.Result{}, res)
+			topic := newObjectFromYAML[v1alpha1.KafkaTopic](t, yamlKafkaTopic)
+			topic.Generation = 2
+			topic.Spec.Project = "test-project-conflict"
+			topic.Spec.ServiceName = "test-service-conflict"
+			topic.Annotations = map[string]string{}
+			if processedGeneration != "" {
+				topic.Annotations[processedGenerationAnnotation] = processedGeneration
+			}
+			if running {
+				topic.Annotations[instanceIsRunningAnnotation] = "true"
+			}
+			return topic
+		}
 
-		got := &v1alpha1.KafkaTopic{}
-		require.NoError(t, r.Get(t.Context(), types.NamespacedName{Name: topic.Name, Namespace: topic.Namespace}, got))
-		require.Equal(t, "1", got.Annotations[processedGenerationAnnotation])
-		require.NotContains(t, got.Annotations, instanceIsRunningAnnotation)
+		expectList := func(avn *avngen.MockClient, topic *v1alpha1.KafkaTopic, topics []kafkatopic.TopicOut, err error) {
+			avn.EXPECT().
+				ServiceGet(mock.Anything, topic.Spec.Project, topic.Spec.ServiceName).
+				Return(&service.ServiceGetOut{
+					NodeStates: []service.NodeStateOut{
+						{State: service.NodeStateTypeRunning},
+						{State: service.NodeStateTypeRunning},
+					},
+				}, nil).Once()
+			avn.EXPECT().
+				ServiceKafkaTopicList(mock.Anything, topic.Spec.Project, topic.Spec.ServiceName).
+				Return(topics, err).Once()
+		}
+
+		expectCreate := func(avn *avngen.MockClient, topic *v1alpha1.KafkaTopic, err error) {
+			avn.EXPECT().
+				ServiceKafkaTopicCreate(mock.Anything, topic.Spec.Project, topic.Spec.ServiceName, mock.Anything).
+				Return(err).Once()
+		}
+
+		expectUpdate := func(avn *avngen.MockClient, topic *v1alpha1.KafkaTopic, err error) {
+			avn.EXPECT().
+				ServiceKafkaTopicUpdate(mock.Anything, topic.Spec.Project, topic.Spec.ServiceName, topic.GetTopicName(), mock.MatchedBy(func(in *kafkatopic.ServiceKafkaTopicUpdateIn) bool {
+					return *in.Partitions == topic.Spec.Partitions &&
+						*in.Replication == topic.Spec.Replication &&
+						slices.Equal(*in.Tags, []kafkatopic.TagIn{{Key: "env", Value: "test"}}) &&
+						*in.Config.RetentionBytes == 123
+				})).Return(err).Once()
+		}
+
+		active := func(topic *v1alpha1.KafkaTopic) []kafkatopic.TopicOut {
+			return []kafkatopic.TopicOut{{TopicName: topic.GetTopicName(), State: kafkatopic.TopicStateTypeActive}}
+		}
+
+		reconcile := func(t *testing.T, r *Reconciler[*v1alpha1.KafkaTopic], topic *v1alpha1.KafkaTopic) (ctrlruntime.Result, error) {
+			t.Helper()
+			return r.Reconcile(t.Context(), ctrlruntime.Request{Name: topic.Name, Namespace: topic.Namespace})
+		}
+
+		get := func(t *testing.T, r *Reconciler[*v1alpha1.KafkaTopic], topic *v1alpha1.KafkaTopic) *v1alpha1.KafkaTopic {
+			t.Helper()
+			got := &v1alpha1.KafkaTopic{}
+			require.NoError(t, r.Get(t.Context(), client.ObjectKeyFromObject(topic), got))
+			return got
+		}
+
+		requireSoftRequeue := func(t *testing.T, r *Reconciler[*v1alpha1.KafkaTopic], topic *v1alpha1.KafkaTopic, res ctrlruntime.Result, err error) {
+			t.Helper()
+			require.NoError(t, err)
+			require.Equal(t, ctrlruntime.Result{RequeueAfter: requeueTimeout}, res)
+
+			events := recorderEvents(r.Recorder.(*record.FakeRecorder))
+			require.Contains(t, events, "Normal PreconditionsNotMet preconditions are not met: topic already exists at Aiven, re-observing")
+			for _, e := range events {
+				require.NotContains(t, e, corev1.EventTypeWarning)
+			}
+
+			got := get(t, r, topic)
+			require.Nil(t, meta.FindStatusCondition(got.Status.Conditions, ConditionTypeError))
+			require.NotContains(t, got.Annotations, instanceIsRunningAnnotation)
+		}
+
+		t.Run("new topic turns ready without an update", func(t *testing.T) {
+			topic := newTopic(t, "2", false)
+			avn := avngen.NewMockClient(t)
+
+			expectList(avn, topic, nil, nil)
+			expectCreate(avn, topic, newAivenError(409, alreadyExists))
+			r, res, err := runScenario(t, topic, avn)
+			requireSoftRequeue(t, r, topic, res, err)
+			require.Equal(t, "2", get(t, r, topic).Annotations[processedGenerationAnnotation])
+
+			expectList(avn, topic, active(topic), nil)
+			res, err = reconcile(t, r, topic)
+			require.NoError(t, err)
+			require.Equal(t, ctrlruntime.Result{RequeueAfter: testPollInterval}, res)
+			require.True(t, IsReadyToUse(get(t, r, topic)))
+		})
+
+		for _, tt := range []struct {
+			name                string
+			processedGeneration string
+			running             bool
+			wantGeneration      string // after the 409, empty when the annotation must be gone
+		}{
+			{name: "replaced running topic gets the spec", processedGeneration: "2", running: true},
+			{name: "never applied topic gets the spec"},
+			{name: "older generation gets the spec", processedGeneration: "1", wantGeneration: "1"},
+		} {
+			t.Run(tt.name, func(t *testing.T) {
+				topic := newTopic(t, tt.processedGeneration, tt.running)
+				avn := avngen.NewMockClient(t)
+
+				expectList(avn, topic, nil, nil)
+				expectCreate(avn, topic, newAivenError(409, alreadyExists))
+				r, res, err := runScenario(t, topic, avn)
+				requireSoftRequeue(t, r, topic, res, err)
+				if tt.wantGeneration == "" {
+					require.NotContains(t, get(t, r, topic).Annotations, processedGenerationAnnotation)
+				} else {
+					require.Equal(t, tt.wantGeneration, get(t, r, topic).Annotations[processedGenerationAnnotation])
+				}
+
+				expectList(avn, topic, active(topic), nil)
+				expectUpdate(avn, topic, nil)
+				res, err = reconcile(t, r, topic)
+				require.NoError(t, err)
+				require.Equal(t, ctrlruntime.Result{RequeueAfter: requeueTimeout}, res)
+				require.Equal(t, "2", get(t, r, topic).Annotations[processedGenerationAnnotation])
+
+				expectList(avn, topic, active(topic), nil)
+				_, err = reconcile(t, r, topic)
+				require.NoError(t, err)
+				require.True(t, IsReadyToUse(get(t, r, topic)))
+			})
+		}
+
+		t.Run("list misses the topic again and then fails", func(t *testing.T) {
+			topic := newTopic(t, "2", false)
+			avn := avngen.NewMockClient(t)
+
+			expectList(avn, topic, nil, nil)
+			expectCreate(avn, topic, newAivenError(409, alreadyExists))
+			r, res, err := runScenario(t, topic, avn)
+			requireSoftRequeue(t, r, topic, res, err)
+
+			expectList(avn, topic, nil, nil)
+			expectCreate(avn, topic, newAivenError(409, alreadyExists))
+			res, err = reconcile(t, r, topic)
+			requireSoftRequeue(t, r, topic, res, err)
+
+			expectList(avn, topic, nil, newAivenError(503, "unavailable"))
+			res, err = reconcile(t, r, topic)
+			require.NoError(t, err)
+			require.Equal(t, ctrlruntime.Result{RequeueAfter: requeueTimeout}, res)
+			require.False(t, IsReadyToUse(get(t, r, topic)))
+		})
+
+		t.Run("failed update leaves the generation unapplied", func(t *testing.T) {
+			topic := newTopic(t, "2", true)
+			avn := avngen.NewMockClient(t)
+
+			expectList(avn, topic, nil, nil)
+			expectCreate(avn, topic, newAivenError(409, alreadyExists))
+			r, res, err := runScenario(t, topic, avn)
+			requireSoftRequeue(t, r, topic, res, err)
+
+			expectList(avn, topic, active(topic), nil)
+			expectUpdate(avn, topic, newAivenError(400, "invalid config"))
+			_, err = reconcile(t, r, topic)
+			require.ErrorContains(t, err, "invalid config")
+			require.NotContains(t, get(t, r, topic).Annotations, processedGenerationAnnotation)
+		})
+
+		t.Run("other conflict is an error", func(t *testing.T) {
+			topic := newTopic(t, "", false)
+			avn := avngen.NewMockClient(t)
+
+			expectList(avn, topic, nil, nil)
+			expectCreate(avn, topic, newAivenError(409, "Topic 'test-topic' is reserved for internal use"))
+			r, res, err := runScenario(t, topic, avn)
+			require.ErrorContains(t, err, "reserved for internal use")
+			require.Equal(t, ctrlruntime.Result{}, res)
+			require.NotNil(t, meta.FindStatusCondition(get(t, r, topic).Status.Conditions, ConditionTypeError))
+		})
 	})
 
 	t.Run("Recreates KafkaTopic when it disappears after being ready", func(t *testing.T) {

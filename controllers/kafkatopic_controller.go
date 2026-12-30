@@ -102,6 +102,7 @@ func (r *KafkaTopicController) Observe(ctx context.Context, topic *v1alpha1.Kafk
 }
 
 func (r *KafkaTopicController) Create(ctx context.Context, topic *v1alpha1.KafkaTopic) (CreateResult, error) {
+	wasRunning := hasIsRunningAnnotation(topic)
 	delete(topic.GetAnnotations(), instanceIsRunningAnnotation)
 
 	tags := make([]kafkatopic.TagIn, 0, len(topic.Spec.Tags))
@@ -119,7 +120,14 @@ func (r *KafkaTopicController) Create(ctx context.Context, topic *v1alpha1.Kafka
 		Tags:        &tags,
 		Config:      convertKafkaTopicConfig(topic),
 	})
-	if err != nil {
+	switch {
+	case isAlreadyExists(err):
+		// A topic that was running may have been replaced at Aiven, so apply the spec again.
+		if wasRunning {
+			delete(topic.GetAnnotations(), processedGenerationAnnotation)
+		}
+		return CreateResult{}, fmt.Errorf("%w: topic already exists at Aiven, re-observing", errPreconditionNotMet)
+	case err != nil:
 		return CreateResult{}, fmt.Errorf("creating Kafka topic: %w", err)
 	}
 
