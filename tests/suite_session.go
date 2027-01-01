@@ -111,13 +111,25 @@ func (s *session) ApplyObjects(objects ...client.Object) error {
 			obj.SetResourceVersion("")
 			obj.SetManagedFields(nil)
 
-			// use server-side apply like kubectl with force to resolve conflicts
-			return s.k8s.Patch(ctx, obj, client.Apply, &client.PatchOptions{
-				FieldManager: "kubectl",
-			})
+			return s.serverSideApply(ctx, obj)
 		})
 	}
 	return g.Wait()
+}
+
+// serverSideApply applies obj as the kubectl field manager and stores the server's response in obj.
+func (s *session) serverSideApply(ctx context.Context, obj client.Object) error {
+	content, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
+	if err != nil {
+		return fmt.Errorf("failed to convert %q to unstructured: %w", objKey(obj), err)
+	}
+
+	u := &unstructured.Unstructured{Object: content}
+	err = s.k8s.Apply(ctx, client.ApplyConfigurationFromUnstructured(u), client.FieldOwner("kubectl"))
+	if err != nil {
+		return err
+	}
+	return runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, obj)
 }
 
 // GetRunning waits until the specified object is in "running" state
