@@ -4,10 +4,10 @@ github.com/ClickHouse/clickhouse-go/v2 v2.53.0 h1:GMbQMoHfoLLfB8tMdIXim1SGneEKOV
 github.com/ClickHouse/clickhouse-go/v2 v2.53.0/go.mod h1:OtxyO7m9lEoPc25aUPCFJ8REeke4iNymUBp8dKuTKjo=
 github.com/Masterminds/semver/v3 v3.4.0 h1:Zog+i5UMtVoCU8oKka5P7i9q9HgrJeGzI9SA1Xbatp0=
 github.com/Masterminds/semver/v3 v3.4.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
-github.com/aiven/go-api-schemas v1.244.0 h1:LhVGflK36eDkBGEqesbO/ZOnT17kTSoZpxJDpNCZY8o=
-github.com/aiven/go-api-schemas v1.244.0/go.mod h1:wfrODZGP0rfwH+u3hDyMxk8Q98QA4zaUic+V0bQkego=
-github.com/aiven/go-client-codegen v0.248.0 h1:4WR5os0vA37wCekWyjp5/tB5eQcXXQXCGPD+nnlOjS4=
-github.com/aiven/go-client-codegen v0.248.0/go.mod h1:Fl19HyaeXf6cgxrkGh5LKnrtgv5aevNTyjLxHgPyvo0=
+github.com/aiven/go-api-schemas v1.245.0 h1:7mnLsonylRUJydwyv9fo3ka0t4PEPW0gRaWmrtXzolQ=
+github.com/aiven/go-api-schemas v1.245.0/go.mod h1:yGpBp+/wetZWnfa4oRxY5pMUugW6uPVVBOmVg5ytn8Q=
+github.com/aiven/go-client-codegen v0.249.0 h1:p/+++ai4YeoEqmWN3t2ECG3oK4kOOw+vsWbhEfxZbx4=
+github.com/aiven/go-client-codegen v0.249.0/go.mod h1:Fl19HyaeXf6cgxrkGh5LKnrtgv5aevNTyjLxHgPyvo0=
 github.com/andybalholm/brotli v1.3.0 h1:IdkhjSe/+34U+fP7FSR2Q6Poj1hnHUa2GoWmzXJd6qY=
 github.com/andybalholm/brotli v1.3.0/go.mod h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=
 github.com/avast/retry-go v3.0.0+incompatible h1:4SOWQ7Qs+oroOTQOYnAHqelpCO0biHSxpiH9JdtuBj0=
