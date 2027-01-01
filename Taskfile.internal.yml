@@ -26,7 +26,7 @@ vars:
   KIND_CLUSTER_NAME: aiven-operator
   KIND_NODE_IMAGE: kindest/node:v1.35.8
   KIND_WAIT_DURATION: 5m
-  ENVTEST_K8S_VERSION: 1.35.*
+  ENVTEST_K8S_VERSION: '{{.ENVTEST_K8S_VERSION | default "1.35.*"}}'
 
   # Tool versions
   KUSTOMIZE_VERSION: v4.5.7
