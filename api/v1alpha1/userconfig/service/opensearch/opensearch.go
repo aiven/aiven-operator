@@ -690,7 +690,7 @@ type Opensearch struct {
 
 	// +kubebuilder:validation:Minimum=1
 	// +kubebuilder:validation:Maximum=100
-	// Defines a limit of how much total remote data can be referenced as a ratio of the size of the disk reserved for the file cache. This is designed to be a safeguard to prevent oversubscribing a cluster. Must be at least 1. When unset, the OpenSearch default applies.
+	// Controls the ratio of remote data to local disk cache for file caching in remote store configurations. This setting determines how much remote data is cached locally to improve performance. Higher values cache more data locally but consume more disk space.
 	ClusterFilecacheRemoteDataRatio *float64 `groups:"create,update" json:"cluster.filecache.remote_data_ratio,omitempty"`
 
 	ClusterRemoteStore *ClusterRemoteStore `groups:"create,update" json:"cluster.remote_store,omitempty"`
@@ -872,8 +872,8 @@ type Opensearch struct {
 	// Adds the trusted endpoints to the cluster settings. Supports Java regex expressions.
 	MlCommonsTrustedConnectorEndpointsRegex []string `groups:"create,update" json:"ml_commons_trusted_connector_endpoints_regex,omitempty"`
 
-	// +kubebuilder:validation:Pattern=`\d+(?:b|kb|mb|gb|tb)`
-	// Defines a limit of how much total remote data can be referenced as a ratio of the size of the disk reserved for the file cache. This is designed to be a safeguard to prevent oversubscribing a cluster. Defaults to 5gb. Requires restarting all OpenSearch nodes.
+	// +kubebuilder:validation:Pattern=`[1-9]\d*(?:b|kb|mb|gb|tb|%)`
+	// Defines a limit of how much total remote data can be referenced as a ratio of the size of the disk reserved for the file cache. Requires restarting all OpenSearch nodes.
 	NodeSearchCacheSize *string `groups:"create,update" json:"node.search.cache.size,omitempty"`
 
 	// Compatibility mode sets OpenSearch to report its version as 7.10 so clients continue to work. Default is false. Deprecated and ignored for service version 3.3 and higher.

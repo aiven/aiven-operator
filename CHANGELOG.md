@@ -9,6 +9,8 @@
 - Upgrade to Go `1.27`, `sigs.k8s.io/controller-runtime` `v0.23.3` and the Kubernetes libraries `v0.35`
 - Fix `KafkaTopic` reporting `409` "already exists" errors, Warning events and a temporary `Error` condition
   right after a topic is created, while Aiven does not list it yet
+- Change `OpenSearch` field `userConfig.opensearch.node.search.cache.size`: pattern ~~`\d+(?:b|kb|mb|gb|tb)`~~
+  → `[1-9]\d*(?:b|kb|mb|gb|tb|%)`
 
 ## v0.52.0 - 2026-12-23
 
